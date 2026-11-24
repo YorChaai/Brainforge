@@ -242,6 +242,7 @@ const INTERACTION_BADGE_MAP = {
   'story-chain-memory': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
   'conversation-initiation': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
   'conversation-continuation': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
+  'tactful-negotiation': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
   'active-recall': { label: '💬🎙️ Both (Text)', cls: 'mode-both-text' },
   'feynman-technique': { label: '💬🎙️ Both (Text)', cls: 'mode-both-text' },
   'critical-thinking': { label: '💬🎙️ Both (Text)', cls: 'mode-both-text' },
@@ -263,6 +264,7 @@ const STAR_PRIORITY_MAP = {
   'conversation-initiation': 5,
   'conversation-continuation': 5,
   'speaking-simulation': 5,
+  'tactful-negotiation': 5,
   'grammar-speaking': 4,
   'active-vocabulary': 4,
   'impromptu-speaking': 4,
@@ -345,22 +347,37 @@ function updateDynamicModuleCounts(allMods) {
   if (heroFirstStrong) {
     heroFirstStrong.textContent = `${total} game unik dalam 5 kategori`;
   }
+  const hubBfSub = document.getElementById('hub-bf-subtitle');
+  if (hubBfSub) {
+    hubBfSub.textContent = `${total} Game Otak, Bicara & Analisis Teks`;
+  }
+  const settingsBfSub = document.getElementById('settings-bf-subtitle');
+  if (settingsBfSub) {
+    settingsBfSub.textContent = `${total} Game Kognitif, Bicara & Analisis Teks`;
+  }
+  if (window.BrainForgeBridge && typeof window.BrainForgeBridge.postMessage === 'function') {
+    try {
+      window.BrainForgeBridge.postMessage(JSON.stringify({ action: 'module_count', count: total }));
+    } catch (_) {}
+  }
 }
 
 function renderDashboard() {
   const allMods = getAllModules();
   updateDynamicModuleCounts(allMods);
-  const filtered = allMods.filter((m) => {
-    const catMatch =
-      activeCategory === 'all'
-        ? true
-        : activeCategory === 'custom'
-        ? Boolean(m.isCustom)
-        : m.category === activeCategory;
-    const starMatch =
-      activeStarFilters.size === 0 || activeStarFilters.has(getModuleStarPriority(m));
-    return catMatch && starMatch;
-  });
+  const filtered = allMods
+    .filter((m) => {
+      const catMatch =
+        activeCategory === 'all'
+          ? true
+          : activeCategory === 'custom'
+          ? Boolean(m.isCustom)
+          : m.category === activeCategory;
+      const starMatch =
+        activeStarFilters.size === 0 || activeStarFilters.has(getModuleStarPriority(m));
+      return catMatch && starMatch;
+    })
+    .sort((a, b) => getModuleStarPriority(b) - getModuleStarPriority(a));
 
   moduleGrid.innerHTML = '';
   if (!filtered.length) {
@@ -2013,6 +2030,9 @@ document.getElementById('soc-check-btn')?.addEventListener('click', () => {
     bonusScore = fullUserText.includes('"') || fullUserText.includes('“') ? 15 : 0;
   } else if (currentModule.id === 'conversation-initiation' || currentModule.id === 'conversation-continuation' || currentModule.id === 'speaking-simulation') {
     bonusScore = fullUserText.includes('?') || /apa|gimana|bagaimana|siapa|mana|kapan|berapa|what|how|where|when/i.test(fullUserText) ? 15 : 5;
+  } else if (currentModule.id === 'tactful-negotiation') {
+    const hasSoftener = /pak|bu|mas|mbak|maaf|permisi|biasanya|secara|opsi|alternatif|atau|boleh|siap/i.test(fullUserText);
+    bonusScore = hasSoftener && (fullUserText.includes('?') || wordCount >= 16) ? 15 : 5;
   } else {
     bonusScore = wordCount >= 15 ? 15 : 5;
   }
@@ -2068,6 +2088,18 @@ document.getElementById('soc-check-btn')?.addEventListener('click', () => {
           <div>2. <strong>Pengembangan Obrolan (Expansion):</strong> ${hasSelfDisclosure ? '✅ Menggunakan Self-Disclosure / konteks pengalaman' : '💡 Tambahkan sedikit cerita/kondisimu agar obrolan seimbang'}</div>
           <div>3. <strong>Daya Tarik & Umpan Balik (Engagement):</strong> ${hasQuestion ? '✅ Mengajukan pertanyaan balik yang memancing lawan bicara' : '⚠️ Jangan lupa lempar pertanyaan balik agar obrolan tidak berhenti!'}</div>
         </div>`;
+
+      case 'tactful-negotiation': {
+        const hasPoliteReframe = /pak|bu|mas|mbak|biasanya|rata-rata|masa pakai|ringkes|ringkas|inti|permisi|terima kasih|baik/i.test(fullUserText);
+        const hasAlternativeOrFact = /atau|opsi|alternatif|sektor|paket|kelas|fakta|pasar|kisaran|harganya|bisa/i.test(fullUserText);
+        const hasBluntWord = /\brusak(nya)?\b|ngaco|gak dapet|ga dapet|tidak mungkin|mustahil/i.test(fullUserText);
+        return `<div style="${boxStyle}">
+          <div><strong>🤝 Audit 3 Pilar Diplomasi Halus & Negosiasi (${socTurnHistory.length + 1} Putaran):</strong></div>
+          <div>1. <strong>Kesejukan Bahasa & Penghargaan Lawan Bicara:</strong> ${hasPoliteReframe && !hasBluntWord ? '✅ Halus, menghargai lawan bicara, dan bebas kata pemicu defensif' : hasBluntWord ? '⚠️ Hindari kata langsung seperti "rusaknya / gak dapet" yang memicu defensif' : '💡 Sisipkan sapaan ramah & fokus pada manfaat/pengalaman pemakai'}</div>
+          <div>2. <strong>Kontrol Emosi & Penyampaian Fakta:</strong> ${wordCount >= 12 ? '✅ Nada tenang dan cukup jelas menjabarkan konteks' : '⚠️ Jawab sedikit lebih utuh agar tidak terkesan ketus atau terburu-buru'}</div>
+          <div>3. <strong>Opsi Alternatif / Pertanyaan Pengunci:</strong> ${hasAlternativeOrFact || hasQuestion ? '✅ Menawarkan opsi realistis atau pertanyaan pengarah tindak lanjut' : '💡 Selalu tutup dengan alternatif yang masuk akal atau pertanyaan pengarah'}</div>
+        </div>`;
+      }
 
       case 'feynman-technique':
         return `<div style="${boxStyle}">
@@ -2688,7 +2720,87 @@ document.getElementById('open-diagnostic-btn')?.addEventListener('click', () => 
 
 if (window.BrainForgeBridge) {
   document.body.classList.add('in-flutter-app');
+  document.body.classList.remove('hub-active');
 }
+
+// ==================== WEB HUB LAUNCHER (MATCHES ANDROID 2-CARD DASHBOARD) ====================
+const INGGRISKU_FULL_URL = 'https://gemini.google.com/share/ac8c037c304e';
+const INGGRISKU_SHORT_URL = 'https://share.gemini.google/ZY0RuOq26UPE';
+const INGGRISKU_SHORT_KEY = 'brainforge_inggrisku_short_url';
+
+function useInggriskuShortUrl() {
+  return localStorage.getItem(INGGRISKU_SHORT_KEY) === '1';
+}
+
+function getInggriskuUrl() {
+  const base = useInggriskuShortUrl() ? INGGRISKU_SHORT_URL : INGGRISKU_FULL_URL;
+  const ret = encodeURIComponent(window.location.href.split('#')[0]);
+  return base.includes('#') ? base : `${base}#bf_fullscreen=1&bf_return=${ret}`;
+}
+
+function syncHubSettingsUI() {
+  const toggle = document.getElementById('inggrisku-shortlink-toggle');
+  const preview = document.getElementById('inggrisku-url-preview');
+  const isShort = useInggriskuShortUrl();
+  if (toggle) toggle.checked = isShort;
+  if (preview) preview.textContent = isShort ? INGGRISKU_SHORT_URL : INGGRISKU_FULL_URL;
+}
+
+function openBrainForgeFromHub() {
+  document.body.classList.remove('hub-active');
+  workspaceView.classList.remove('active');
+  dashboardView.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function returnToHubLauncher() {
+  if (document.body.classList.contains('in-flutter-app')) return;
+  stopSpeech();
+  workspaceView.classList.remove('active');
+  dashboardView.classList.add('active');
+  document.body.classList.add('hub-active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openInggriskuWeb() {
+  if (window.BrainForgeBridge && typeof window.BrainForgeBridge.postMessage === 'function') {
+    window.BrainForgeBridge.postMessage(JSON.stringify({ action: 'switch_tab', tab: 'inggrisku' }));
+    return;
+  }
+  window.location.href = getInggriskuUrl();
+}
+
+document.getElementById('hub-open-brainforge')?.addEventListener('click', openBrainForgeFromHub);
+document.getElementById('hub-open-inggrisku')?.addEventListener('click', openInggriskuWeb);
+document.getElementById('web-back-to-hub-btn')?.addEventListener('click', returnToHubLauncher);
+document.getElementById('nav-open-inggrisku-btn')?.addEventListener('click', openInggriskuWeb);
+
+const hubSettingsModal = document.getElementById('hub-settings-modal');
+document.getElementById('open-hub-settings-btn')?.addEventListener('click', () => {
+  syncHubSettingsUI();
+  if (hubSettingsModal) hubSettingsModal.hidden = false;
+});
+document.getElementById('close-hub-settings-btn')?.addEventListener('click', () => {
+  if (hubSettingsModal) hubSettingsModal.hidden = true;
+});
+document.getElementById('inggrisku-shortlink-toggle')?.addEventListener('change', (e) => {
+  localStorage.setItem(INGGRISKU_SHORT_KEY, e.target.checked ? '1' : '0');
+  syncHubSettingsUI();
+});
+document.getElementById('settings-open-profile-btn')?.addEventListener('click', () => {
+  if (hubSettingsModal) hubSettingsModal.hidden = true;
+  document.getElementById('open-profile-btn')?.click();
+});
+document.getElementById('settings-open-diagnostic-btn')?.addEventListener('click', () => {
+  if (hubSettingsModal) hubSettingsModal.hidden = true;
+  openBrainForgeFromHub();
+  document.getElementById('open-diagnostic-btn')?.click();
+});
+document.getElementById('settings-open-inggrisku-btn')?.addEventListener('click', () => {
+  if (hubSettingsModal) hubSettingsModal.hidden = true;
+  openInggriskuWeb();
+});
+syncHubSettingsUI();
 
 document.getElementById('close-diagnostic-btn')?.addEventListener('click', () => {
   diagnosticModal.hidden = true;

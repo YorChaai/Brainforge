@@ -58,6 +58,7 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
   // Pengaturan terpisah khusus Inggrisku.AI
   bool _hideGeminiWrapper = true;
   bool _useShortUrl = false;
+  int? _brainForgeGameCount;
 
   String get _currentInggriskuUrl =>
       _useShortUrl ? kInggriskuShortUrl : kInggriskuFullUrl;
@@ -110,6 +111,13 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
             if (text != null && text.isNotEmpty) {
               await Clipboard.setData(ClipboardData(text: text));
             }
+            if (data['action'] == 'module_count') {
+              final cnt = (data['count'] as num?)?.toInt();
+              if (cnt != null && cnt > 0 && mounted && cnt != _brainForgeGameCount) {
+                setState(() => _brainForgeGameCount = cnt);
+              }
+              return;
+            }
             if (data['action'] == 'switch_tab' && data['tab'] == 'inggrisku') {
               _openInggrisku();
               return;
@@ -130,10 +138,19 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
       )
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageFinished: (_) {
+          onPageFinished: (_) async {
             _brainForgeController.runJavaScript(
               "document.body && document.body.classList.add('in-flutter-app');",
             );
+            try {
+              final res = await _brainForgeController.runJavaScriptReturningResult(
+                "typeof getAllModules === 'function' ? getAllModules().length : (typeof DEFAULT_MODULES !== 'undefined' ? DEFAULT_MODULES.length : 0)",
+              );
+              final parsed = int.tryParse(res.toString().replaceAll('"', '').trim());
+              if (parsed != null && parsed > 0 && mounted && parsed != _brainForgeGameCount) {
+                setState(() => _brainForgeGameCount = parsed);
+              }
+            } catch (_) {}
           },
           onNavigationRequest: (NavigationRequest request) async {
             final url = request.url;
@@ -491,6 +508,7 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
           hideGeminiWrapper: _hideGeminiWrapper,
           useShortUrl: _useShortUrl,
           initialMicGranted: micGranted,
+          brainForgeGameCount: _brainForgeGameCount,
           onToggleHideWrapper: (val) {
             setState(() => _hideGeminiWrapper = val);
             if (_inggriskuLoadedOnce) {
@@ -698,7 +716,8 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
                   const SizedBox(height: 44),
                   _AppLaunchCard(
                     label: 'BRAINFORGE.AI',
-                    subtitle: '21 Game Otak, Bicara & Analisis Teks',
+                    subtitle:
+                        '${_brainForgeGameCount != null ? '$_brainForgeGameCount ' : ''}Game Otak, Bicara & Analisis Teks',
                     icon: Icons.psychology_rounded,
                     color: const Color(0xFF1565C0),
                     onTap: _openBrainForge,
@@ -855,6 +874,7 @@ class _DualSettingsScreen extends StatefulWidget {
   final bool hideGeminiWrapper;
   final bool useShortUrl;
   final bool initialMicGranted;
+  final int? brainForgeGameCount;
   final ValueChanged<bool> onToggleHideWrapper;
   final ValueChanged<bool> onToggleShortUrl;
   final Future<void> Function() onClearInggriskuSession;
@@ -870,6 +890,7 @@ class _DualSettingsScreen extends StatefulWidget {
     required this.hideGeminiWrapper,
     required this.useShortUrl,
     required this.initialMicGranted,
+    this.brainForgeGameCount,
     required this.onToggleHideWrapper,
     required this.onToggleShortUrl,
     required this.onClearInggriskuSession,
@@ -922,7 +943,8 @@ class _DualSettingsScreenState extends State<_DualSettingsScreen> {
           _buildSectionHeader(
             icon: Icons.psychology_rounded,
             title: 'Pengaturan BrainForge.AI',
-            subtitle: '21 Game Kognitif, Bicara & Analisis Teks',
+            subtitle:
+                '${widget.brainForgeGameCount != null ? '${widget.brainForgeGameCount} ' : ''}Game Kognitif, Bicara & Analisis Teks',
             color: const Color(0xFF1565C0),
           ),
           Card(

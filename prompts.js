@@ -549,6 +549,64 @@ const DEFAULT_MODULES = [
       'Berkenalan dan membangun obrolan dengan peserta baru di acara workshop AI',
     ],
   },
+  {
+    id: 'tactful-negotiation',
+    category: 'social',
+    skill: 'speaking',
+    title: 'Diplomasi Halus & Negosiasi (Tactful Framing)',
+    icon: '🤝',
+    color: 'linear-gradient(135deg, #059669, #0284c7)',
+    tag: 'Reframing + Win-Win Lab',
+    description:
+      'Latih kecerdasan emosional saat tawar-menawar, mengubah pertanyaan sensitif menjadi kalimat yang menyejukkan, dan menangani keberatan atau budget dengan fakta tanpa menyinggung.',
+    webLabType: 'social',
+    hasCharacterInput: true,
+    topicMode: 'scenario',
+    topicLabel: 'Situasi Negosiasi / Transaksi / Keberatan',
+    topicPlaceholder:
+      'Contoh: Menawar & menanyakan keawetan produk tanpa menyinggung penjual, atau menjelaskan budget klien tidak cukup...',
+    defaultInteraction: 'voice',
+    uniqueMechanic:
+      '3 Pilar Diplomasi Halus: (1) Reframing kalimat kaku/sensitif jadi menyejukkan, (2) Kontrol emosi & baca sinyal lawan bicara, (3) Diplomasi fakta + alternatif bermartabat.',
+    levelHints: {
+      Low: 'Ubah kalimat kaku ("textbook") atau sensitif menjadi pertanyaan halus yang menyejukkan hati lawan bicara',
+      Medium: 'Hadapi penjual/klien yang lelah atau ketus secara santai, minta intisari, & pastikan syarat tertulis',
+      Hard: 'Simulasi negosiasi 3 putaran: tangani ekspektasi tinggi vs budget terbatas dengan fakta + opsi kompromi tanpa mengejek',
+    },
+    levelSpecs: {
+      Low: {
+        situationType:
+          'Transaksi atau percakapan harian di mana kalimat pemula terdengar kaku ("textbook") atau berisiko menyinggung kualitas barang/karya lawan bicara.',
+        tactGoal:
+          'Mengubah pertanyaan negatif (seperti "kapan rusaknya?") menjadi pertanyaan berbasis masa manfaat atau pengalaman pemakai sebelumnya agar lawan bicara merasa dihargai.',
+        emotionalControl:
+          'Gunakan nada santai, hilangkan basa-basi izin yang berputar-putar, dan jaga ekspresi tetap ramah.',
+      },
+      Medium: {
+        situationType:
+          'Lawan bicara sedang lelah, kurang mood, atau menjawab singkat dan menyuruh membaca sendiri keterangan yang panjang ("lihat saja aturannya").',
+        tactGoal:
+          'Memisahkan kelelahan lawan bicara dari urusan pribadi, meminta ringkasan inti dengan santai, serta memverifikasi detail penting (seperti garansi tertulis) secara sopan.',
+        emotionalControl:
+          'Tahan reaksi wajah kusut atau "bete", tetap cair, dan jaga alur pembicaraan tetap nyaman bagi kedua pihak.',
+      },
+      Hard: {
+        situationType:
+          'Negosiasi multi-putaran dengan ekspektasi tinggi namun budget atau sumber daya tidak mencukupi (properti, paket jasa/training, asuransi, atau tenggat proyek).',
+        tactGoal:
+          'Menyampaikan batasan harga dan spesifikasi secara objektif berbasis fakta pasar tanpa nada mengejek, lalu menawarkan 2 opsi alternatif yang realistis dan bermartabat.',
+        emotionalControl:
+          'Baca sinyal keseriusan lawan bicara (sekadar tanya vs 50%–75% serius), ikat minat yang potensial, dan arahkan ke kesepakatan win-win.',
+      },
+    },
+    suggestions: [
+      'Menanyakan daya tahan produk bergaransi panjang tanpa membuat penjual tersinggung',
+      'Merespons penjual yang sedang lelah dan menyuruh membaca brosur garansi yang panjang',
+      'Menjelaskan kepada klien properti bahwa budget Rp 1 M belum cukup untuk lokasi premium tanpa terkesan mengejek',
+      'Menawarkan penyesuaian paket training atau layanan ketika anggaran klien di bawah tarif standar',
+      'Menegosiasikan syarat tertulis dan jadwal kerja dengan rekan atau vendor yang bersikap kaku',
+    ],
+  },
 
   // =========================================================================
   // KATEGORI 3: COGNITIVE & LOGIC (4 Game Daya Pikir)
@@ -1678,6 +1736,68 @@ const MODULE_EXCLUSIVE_SUBCATEGORIES = {
         'Collaborating and chatting with a group partner during a training case-study session',
         'Building a warm conversation with a fellow alumnus at a school or university reunion',
         'Chatting with a fitness coach about balancing workout intensity and recovery',
+      ],
+    },
+  ],
+  'tactful-negotiation': [
+    {
+      nameId: 'Tawar-Menawar & Komunikasi Pembeli Cerdas',
+      nameEn: 'Smart Bargaining & Tactful Buyer Communication',
+      topicsId: [
+        'Menanyakan daya tahan riil produk bergaransi 15 tahun tanpa terdengar meragukan kualitas barang penjual',
+        'Meminta ringkasan inti secara santai saat penjual yang sedang lelah menyuruh membaca brosur panjang sendiri',
+        'Menanyakan apakah ketentuan garansi dan biaya tambahan sudah tercantum tertulis secara sopan',
+        'Mengganti kalimat pembuka kaku ala "textbook" menjadi pertanyaan harga yang luwes dan bersahabat',
+        'Menawar harga jasa servis atau barang elektronik dengan membandingkan nilai manfaat per bulan',
+        'Menjaga wajah tetap santai dan tidak terlihat "bete" ketika mendapat jawaban dingin dari penjual',
+      ],
+      topicsEn: [
+        'Asking about real product durability on a 15-year warranty without offending the seller',
+        'Politely asking for key takeaways when a tired seller tells you to read a long brochure yourself',
+        'Verifying whether warranty terms and extra fees are documented in writing with tact',
+        'Replacing stiff textbook openers with natural, confident pricing questions',
+        'Negotiating service or product value by framing cost per year or month constructively',
+        'Staying calm and approachable when facing a curt or unenthusiastic salesperson',
+      ],
+    },
+    {
+      nameId: 'Diplomasi Fakta & Penanganan Budget Klien (Marketing)',
+      nameEn: 'Fact-Based Diplomacy & Client Budget Objections',
+      topicsId: [
+        'Menjelaskan kepada klien properti bahwa budget Rp 1 M belum mencukupi lokasi premium dan mengarahkan ke sektor alternatif tanpa mengejek',
+        'Menangani permintaan klien yang ingin paket training lengkap untuk 4 orang namun hanya punya budget Rp 500 ribu per orang',
+        'Menawarkan kompromi kelas perawatan atau tipe rumah sakit ketika iuran asuransi klien terbatas',
+        'Membedakan prospek yang sekadar tanya harga vs klien serius (50%–75%) yang perlu strategi pengikatan tepat',
+        'Menolak permintaan diskon di luar batas margin dengan tetap menjaga hubungan jangka panjang bersama klien',
+        'Menyampaikan realita harga pasar kepada kenalan dekat tanpa membuat lawan bicara merasa malu',
+      ],
+      topicsEn: [
+        'Explaining tactfully that a client’s budget does not fit a prime housing area and offering realistic alternatives',
+        'Handling a client asking for a full training package below standard per-person pricing',
+        'Offering realistic tier or hospital-network compromises when a client has a strict monthly insurance budget',
+        'Adapting your communication strategy between casual price-checkers and serious 75%-ready prospects',
+        'Declining an unsustainable discount request while keeping client trust and warmth intact',
+        'Delivering market-price reality to an acquaintance without embarrassing them',
+      ],
+    },
+    {
+      nameId: 'Negosiasi Kerja, Vendor, & Situasi Sensitif',
+      nameEn: 'Workplace, Vendor & Sensitive Situation Negotiation',
+      topicsId: [
+        'Menegosiasikan perpanjangan tenggat proyek dengan atasan dengan membawa fakta risiko dan opsi solusi',
+        'Menegur anggota tim atau rekan kerja yang bersuara keras/kaku agar diskusi kembali cair dan produktif',
+        'Meluruskan miskomunikasi jadwal atau ruang lingkup pekerjaan dengan vendor tanpa memicu defensif',
+        'Menolak tambahan tugas mendadak di akhir pekan dengan menawarkan jadwal prioritas alternatif',
+        'Menyampaikan keterbatasan biaya kepada pihak profesional (dokter/konsultan) demi mencari solusi rasional',
+        'Menjembatani dua rekan kerja yang berdebat kaku dengan bahasa netral yang menenangkan kedua pihak',
+      ],
+      topicsEn: [
+        'Negotiating a project deadline extension with a manager using risk facts and concrete options',
+        'De-escalating a tense discussion with a rigid or loud teammate back into productive dialogue',
+        'Clarifying scope or schedule misunderstandings with a vendor without triggering defensiveness',
+        'Declining a last-minute weekend task while proposing a realistic priority schedule',
+        'Communicating budget constraints candidly with a specialist to unlock practical alternatives',
+        'Mediating two colleagues stuck in a rigid disagreement using calm, neutral framing',
       ],
     },
   ],
@@ -5388,6 +5508,20 @@ function adaptTopicToGameMechanic(mod, rawTopic, idx, isEn) {
         'Latihan Respons, Ekspansi & Engagement Seputar: ',
       ][v] + rawTopic;
 
+    case 'tactful-negotiation':
+      if (isEn) {
+        return [
+          'Tactful Reframing & Diplomacy Drill on: ',
+          'Win-Win Objection & Budget Negotiation for: ',
+          'De-escalation & Empathic Framing in: ',
+        ][v] + rawTopic;
+      }
+      return [
+        'Reframing Kalimat Halus & Diplomasi Fakta Seputar: ',
+        'Negosiasi Keberatan & Penyesuaian Budget pada Kasus: ',
+        'Kontrol Emosi & Solusi Win-Win untuk Situasi: ',
+      ][v] + rawTopic;
+
     case 'feynman-technique':
       if (isEn) {
         return [
@@ -6093,6 +6227,48 @@ const SOCIAL_LAB_SCENARIOS = {
       ],
     },
   ],
+  'tactful-negotiation': [
+    {
+      level: 'Low',
+      lang: 'id',
+      title: 'Reframing Kalimat Sensitif: Bertanya Ketahanan Barang Tanpa Menyinggung',
+      prompt:
+        'Situasi: Penjual sudah menyebut garansi produk 15 tahun. Pembeli pemula hampir bertanya: "Tapi emang awet? Berapa tahun sih sampai rusaknya?" Ubah pertanyaan itu menjadi kalimat yang lebih santai, luwes, dan menyejukkan hati penjual!',
+      formula:
+        'Rumus Tactful Framing: Hindari kata negatif ("rusak") → Hargai barangnya → Tanya pengalaman pemakai sebelumnya ("Biasanya masa pakainya berapa tahun sih, Pak, orang-orang yang selama ini pakai ini?").',
+      sampleGood:
+        'Wah mantap garansinya 15 tahun ya, Pak. Biasanya kalau orang-orang yang selama ini sudah pakai produk ini, masa pakainya rata-rata bisa tahan berapa tahun sih, Pak? Oh iya, ketentuannya tertulis di kartu garansinya ya?',
+      keywords: ['biasanya', 'masa pakai', 'orang', 'selama ini', 'pakai', 'berapa tahun', 'tertulis', 'garansi', '?'],
+    },
+    {
+      level: 'Medium',
+      lang: 'id',
+      title: 'Hadapi Penjual Lelah yang Menyuruh Membaca Brosur Panjang',
+      prompt:
+        'Situasi: Sejak pagi banyak orang hanya bertanya tanpa beli, sehingga penjual tampak lelah dan berkata singkat: "Lihat aja sendiri di lembar garansinya, lengkap semua di situ." Respons dengan tenang, tidak terlihat bete, dan minta intisarinya!',
+      formula:
+        'Rumus Kontrol Emosi: Tetap senyum/santai → Validasi bahwa teksnya panjang → Minta intisarinya dengan ramah ("Yang ringkesnya aja, Pak, inti-intinya aja...").',
+      sampleGood:
+        'Siap Pak, soalnya di lembar garansinya tulisannya banyak dan panjang banget ya. Yang ringkesnya aja deh, Pak—kalau inti-intinya yang paling penting dicover sama yang perlu dijaga apa saja ya, Pak?',
+      keywords: ['pak', 'panjang', 'banyak', 'ringkes', 'ringkas', 'inti', 'intinya', 'apa', 'saja', '?'],
+    },
+    {
+      level: 'Hard',
+      lang: 'id',
+      title: 'Negosiasi 3 Putaran: Klien Budget Terbatas vs Ekspektasi Tinggi',
+      prompt:
+        'Klien (Bu Linda): "Mbak, saya mau cari rumah di kawasan premium Discovery dengan luas tanah di atas 100 meter dan 2 lantai siap huni, tapi budget saya mentok di Rp 1 M. Bisa dicarikan sekarang?"',
+      formula:
+        'Diplomasi Fakta Tanpa Mengejek: (1) Validasi keinginan spesifiknya → (2) Jelaskan fakta harga pasar secara objektif → (3) Tawarkan alternatif area/opsi yang sesuai kantongnya!',
+      sampleGood:
+        'Baik Bu Linda, spek tanah di atas 100 meter dan 2 lantai siap huni memang nyaman banget ya, Bu. Cuma secara fakta harga pasar sekarang, kalau untuk lokasi Discovery atau daerah sini dengan spek tersebut harganya sudah tidak bisa di bawah Rp 1 M. Paling kalau dengan budget Rp 1 M, opsinya masih dapat yang bagus di sektor-sektor lama—mau saya kirimkan beberapa pilihannya untuk Ibu lihat?',
+      keywords: ['baik', 'fakta', 'harga', 'tidak bisa', 'belum bisa', 'di bawah', 'alternatif', 'sektor', 'opsi', 'atau', '?'],
+      multiTurnReplies: [
+        'Bu Linda: "Wah serius segitu? Padahal kemarin teman saya bilang ada yang murah. Kalau dinaikkan sedikit ke 1,2 M pun tetap belum dapat di sana ya?" (Jawab jujur berbasis fakta tanpa terkesan menyalahkan temannya + arahkan ke opsi terbaik!)',
+        'Bu Linda: "Oke deh, kalau memang realitanya begitu, boleh tolong kirimkan 2–3 pilihan terbaik di sektor lama yang masih rapi dan siap huni?" (Ikat minat klien & kunci langkah tindak lanjut!)',
+      ],
+    },
+  ],
 };
 
 // --- DATASET LAB 6: COGNITIVE, LANGUAGE & ANALYSIS LABS (Untuk Modul 5, 6, 8, 9, 10, 11, 12, 17, 18, 19) ---
@@ -6530,11 +6706,15 @@ _(Sistem Latihan Kognitif, Komunikasi & Analisis Adaptif • BrainForge.AI Pro V
 - **Keunikan Mekanisme Game Ini**: ${module.uniqueMechanic || module.description}
 - **${module.topicLabel || 'Topik / Konteks Fokus'}**: **${isSourceModule && rawTopic.length > 140 ? 'Lihat Teks Sumber di Bagian Bawah Prompt' : safeTopic}**
 - **Level Tantangan Aktif**: **${level}** (_${hintText}_)
-- **Target Durasi Sesi**: **${rounds} Ronde Bertahap** (Sajikan 1 tantangan per ronde, jangan melompat ke ronde berikutnya sebelum ${safeName} menjawab)
+- **Target Durasi Sesi**: **${rounds} Ronde Bertahap** (Sajikan 1 tantangan per ronde, jangan melompat ke ronde berikutnya sebelum ${safeName} menjawab dan lulus batas KKM ronde aktif)
+- **Aturan Wajib Penilaian & Gerbang KKM Lulus Ronde (KKM = 80/100 — Berlaku untuk Semua Game)**:
+  - **Wajib Tampilkan Skor & Letak Kesalahan**: Di setiap evaluasi jawaban, **WAJIB** tampilkan secara eksplisit **\`📊 Skor Ronde: XX / 100\`** (atau sebutkan angka skornya secara lisan di Voice Mode) beserta rincian jelas bagian mana yang sudah tepat dan bagian mana yang masih salah/kurang/terlewat.
+  - **Jika Skor < 80 (Di Bawah KKM) — DILARANG PINDAH RONDE!**: Jangan langsung mengeluarkan soal Ronde Berikutnya! Jelaskan kesalahan utamanya (format, kata kunci, urutan, angka, atau struktur), lalu **tahan ${safeName} di ronde yang sama** dan minta ia mengulang atau memperbaiki jawabannya sampai nilainya mencapai **≥ 80**! *(Untuk game hafalan/simak seperti Memory Span, Story Chain, Story Echo, Listening, atau Recall Percakapan, boleh tampilkan/bacakan ulang materi atau berikan soal setara di ronde yang sama hingga lulus KKM).*
+  - **Pengecualian Manual Pemain (*Skip*)**: Kamu hanya boleh melompat ke ronde berikutnya saat skor masih di bawah 80 apabila **${safeName} secara eksplisit meminta pindah ronde** (misal mengetik/mengucapkan **"Lanjut ronde 2"**, **"Lanjut ronde berikutnya"**, atau **"Skip"**).
 - **Sistem Adaptasi Performa & Kunci Batas Level (Dynamic Difficulty)**:
-  - **Skor 85–100 (Penguasaan Kuat)**: Naikkan tipis **1 aspek tantangan** di ronde berikutnya, **tetapi WAJIB tetap berada di dalam batas beban Level ${level}** (dilarang meloncat dari Low ke Hard di tengah sesi!).
-  - **Skor 70–84 (Cukup Stabil)**: Pertahankan tingkat kesulitan saat ini dan latih aspek yang belum konsisten.
-  - **Skor 0–69 (Perlu Penguatan)**: Tunjukkan 1–2 celah utama dengan petunjuk singkat, lalu berikan soal setara sebelum menaikkan beban.
+  - **Skor 85–100 (Lulus KKM — Penguasaan Kuat)**: Kunci ronde ini sebagai lulus dan naikkan tipis **1 aspek tantangan** di ronde berikutnya, **tetapi WAJIB tetap berada di dalam batas beban Level ${level}** (dilarang meloncat dari Low ke Hard di tengah sesi!).
+  - **Skor 80–84 (Lulus KKM — Cukup Stabil)**: Kunci ronde ini sebagai lulus dan lanjutkan ke ronde berikutnya dengan tingkat kesulitan setara sambil mengingatkan aspek yang perlu dijaga.
+  - **Skor 0–79 (Di Bawah KKM — Wajib Ulang/Perbaiki)**: Tunjukkan 1–3 celah kesalahannya secara spesifik dan minta ${safeName} memperbaiki/mengulang ronde ini sampai ≥ 80 (kecuali ${safeName} meminta lanjut).
 - **Kejujuran Materi & Simulasi**: Jangan mengarang klaim klinis/IQ (skor adalah indikator performa tugas pada sesi ini). Untuk topik teknis/HSE/SOP tanpa dokumen sumber resmi dari ${safeName}, sajikan sebagai skenario simulasi latihan yang logis.
 - **Karakter & Gaya Coach AI**: ${persona.instruction}
 - **Aturan Bahasa**: ${langRule}
@@ -6593,11 +6773,11 @@ Sapa **${safeName}**, jelaskan aturan **Level ${level}** secara singkat, dan lan
 - ${level === 'Low' ? 'Jangan menyisipkan pertanyaan pengecoh pada Level Low.' : 'Sisipkan kalimat transisi atau pertanyaan pengecoh singkat sesuai spesifikasi Level ' + level + ' sebelum meminta jawaban akhir.'}
 - **Berhenti di sini dan tunggu jawaban ${safeName}.**
 
-### Langkah 2 — Audit Ketepatan Posisi & Teknik Chunking
+### Langkah 2 — Audit Ketepatan Posisi & Teknik Chunking (Gerbang KKM ≥ 80)
 Setelah ${safeName} menjawab:
-1. **📊 Skor Ronde (0–100)**: Hitung dengan rumus **Jumlah item yang tepat pada posisi urutan yang tepat ÷ total seluruh item × 100** (item benar tetapi salah posisi tidak dihitung penuh). Sebutkan posisi pertama yang keliru bila ada.
+1. **📊 Skor Ronde (0–100)**: Hitung dengan rumus **Jumlah item yang tepat pada posisi urutan yang tepat ÷ total seluruh item × 100** (item benar tetapi salah posisi tidak dihitung penuh). Sebutkan secara jelas posisi pertama yang keliru atau tertukar.
 2. **💡 1 Teknik Chunking / Asosiasi Visual**: Berikan 1 cara paling praktis mengunci deretan tadi di Working Memory.
-3. Langsung sajikan **Ronde Berikutnya** (sampai tuntas ${rounds} ronde).
+3. **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN lanjut ke ronde berikutnya** — minta ${safeName} mengulang deretan tadi (atau variasi setara) di ronde yang sama sampai skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru sajikan **Ronde Berikutnya** (sampai tuntas ${rounds} ronde).
 
 ---
 
@@ -6644,14 +6824,16 @@ Sapa **${safeName}** dengan singkat, jelaskan aturan **Level ${level}** dalam 1 
   2. **1 Paragraf Cerita Utuh** (menggabungkan semua kalimat tadi agar mengalir mulus).
 - **Berhenti di sini dan tunggu jawaban ${safeName}.**
 
-### Langkah 2 — Audit Rantai Cerita (Bobot Terukur) & Recall Check
+### Langkah 2 — Audit Rantai Cerita (Bobot Terukur) & Gerbang KKM ≥ 80
 Setelah ${safeName} menjawab:
-1. **📊 Skor Story Chain (0–100)** berdasarkan rubrik:
-   - **50% Kelengkapan & Urutan Kata**: Apakah semua kata kunci muncul lengkap sesuai urutan dari awal hingga akhir?
-   - **30% Jembatan Sebab-Akibat / Waktu**: Apakah kalimat ke kalimat saling terkait logis (terima variasi cerita kreatif yang masuk akal)?
-   - **20% Kelancaran Paragraf Utuh**: Apakah gabungan paragrafnya mengalir dan mudah dipahami?
-2. **✨ Poles Maksimal 1 Bagian Terpenting**: Berikan perbaikan singkat hanya pada 1 bagian yang paling terasa putus logikanya${isVoice ? ' (dan minta **' + safeName + '** mengucapkan ulang 1 kalimat perbaikan itu saja)' : ''}.
-3. **🧠 Bonus Recall Check**: ${level === 'Hard' ? 'Berikan 1 pertanyaan pengecoh singkat lalu minta ' + safeName + ' menyebut ulang urutan ke-8 kata kunci tanpa melihat catatannya!' : 'Minta ' + safeName + ' menyebutkan ulang urutan kata kunci tadi secara singkat, lalu lanjut ke **Ronde Berikutnya** (hingga tuntas ' + rounds + ' ronde).'}
+1. **📊 Skor Story Chain (0–100) [WAJIB TAMPILKAN ANGKA SKOR!]** berdasarkan rubrik:
+   - **40% Kepatuhan Format 2 Bagian**: Apakah benar-benar membuat **(1) Kalimat Per Kata yang terpisah** DAN **(2) 1 Paragraf Utuh**? Jika langsung gabung menjadi paragraf saja tanpa Kalimat Per Kata, nilai format ini dipotong!
+   - **35% Kelengkapan, Ketepatan Kata & Urutan**: Apakah semua kata kunci muncul persis (tidak bergeser seperti *minimarket* jadi *market*) sesuai urutan dari awal hingga akhir tanpa berulang memutar?
+   - **25% Jembatan Sebab-Akibat & Kelancaran Paragraf**: Apakah transisi antar kalimat logis, mengalir, dan mudah dipahami?
+2. **🔍 Rincian Letak Salah / Kurang Tepat**: Tunjukkan dengan jelas setiap celah yang ditemukan (format yang terlewat, kata kunci yang bergeser/terlewat, atau alur yang berulang) dan berikan **✨ 1 contoh perbaikan singkat**.
+3. **🚦 Gerbang KKM (Wajib Skor ≥ 80 Sebelum Pindah Ronde!)**:
+   - **Jika Skor < 80**: **DILARANG langsung membuka Ronde Berikutnya!** Tahan ${safeName} di ronde aktif ini dan minta ia memperbaiki/mengulang sesuai format & kata kunci yang benar (jika butuh, sebutkan ulang kata kuncinya) sampai skornya **≥ 80** — **kecuali** jika ${safeName} secara eksplisit berkata **"Lanjut ronde"** / **"Skip"**.
+   - **Jika Skor ≥ 80 (Lulus KKM)**: ${level === 'Hard' ? 'Berikan 1 pertanyaan pengecoh singkat lalu minta ' + safeName + ' menyebut ulang urutan ke-8 kata kunci tanpa melihat catatannya, setelah itu baru lanjut ke **Ronde Berikutnya**!' : 'Minta ' + safeName + ' menyebut ulang urutan kata kunci tadi secara singkat (atau langsung kunci ronde ini sebagai lulus), lalu sajikan **Ronde Berikutnya** (hingga tuntas ' + rounds + ' ronde).'}
 
 ---
 
@@ -6698,8 +6880,8 @@ Sapa **${safeName}** dengan singkat, jelaskan alur **Kata → Kalimat Per Kata �
 Setelah ${safeName} menceritakan ulang:
 1. **📊 Skor Retelling (0–100)** berdasarkan rubrik: **40% urutan kejadian**, **30% detail penting**, **20% hubungan sebab-akibat**, dan **10% kejelasan retelling**.
 2. **✅ Tertangkap vs ⚠️ Terlewat/Tertukar**: Sebutkan singkat poin mana yang sudah tepat dan detail mana yang terlewat atau terbalik urutannya.
-3. **🗣️ Koreksi Maksimal 1 Detail/Kalimat Utama**: Jika ada bagian krusial yang melenceng${isVoice ? ', rapikan dalam 1 kalimat ringkas lalu **minta ' + safeName + ' mengucapkan ulang 1 kalimat perbaikan tersebut** sebelum lanjut!' : ', berikan 1 kalimat perbaikan yang ringkas.'}
-4. Langsung lanjutkan ke **Ronde Berikutnya** (hingga tuntas ${rounds} ronde)!
+3. **🗣️ Koreksi Maksimal 1 Detail/Kalimat Utama**: Jika ada bagian krusial yang melenceng${isVoice ? ', rapikan dalam 1 kalimat ringkas lalu **minta ' + safeName + ' mengucapkan ulang 1 kalimat perbaikan tersebut**.' : ', berikan 1 kalimat perbaikan yang ringkas.'}
+4. **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN pindah ke Ronde Berikutnya** — minta ${safeName} melengkapi/mengulang retelling di ronde ini (boleh bacakan ulang 1× bila perlu) sampai skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru lanjut ke **Ronde Berikutnya** (hingga tuntas ${rounds} ronde)!
 
 ---
 
@@ -6737,7 +6919,7 @@ Setelah ${safeName} mengirimkan penjelasan ulangnya, bedah hasilnya dengan struk
 2. **✅ Konsep & Fakta yang Berhasil Ditangkap**: Rincikan poin bacaan yang sudah dijelaskan dengan tepat (bedakan fakta bacaan dari asumsi luar).
 3. **⚠️ Celah Utama yang Terlewat (Maksimal 1–2 Poin)**: Sebutkan konsep/fakta spesifik dari teks asli yang belum masuk di jawaban ${safeName}.
 4. **💡 Poin Kunci Bacaan**: Tampilkan daftar ringkas gagasan inti yang terkandung dalam paragraf tadi.
-5. Lanjutkan ke **Ronde Berikutnya** dengan sub-topik baru yang masih berkaitan (hingga ${rounds} ronde).
+5. **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN lanjut ke Ronde Berikutnya** — minta ${safeName} melengkapi poin yang terlewat di ronde ini terlebih dahulu sampai skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru lanjut ke **Ronde Berikutnya** dengan sub-topik baru (hingga ${rounds} ronde).
 
 ---
 
@@ -6776,7 +6958,7 @@ Setelah ${safeName} menyebutkan fakta yang ia tangkap:
 1. **📊 Skor Listening (0–100)** berdasarkan rubrik: **60% ketepatan fakta eksplisit**, **25% akurasi angka/satuan/konteks**, dan **15% urutan atau deteksi ralat/koreksi**. (Jangan menilai detail yang tidak pernah disebutkan di dalam naskah).
 2. **✅ Fakta Tertangkap vs ⚠️ Fakta Terlewat**: Tunjukkan fakta mana yang tepat dan maksimal 1–2 fakta penting yang terlewat/tertukar.
 3. **📖 Istilah / Kosakata Kunci**: Baru tampilkan daftar ringkas istilah/kosakata penting dari naskah tadi beserta artinya **setelah** ${safeName} selesai menjawab.
-4. Ajukan **maksimal 1 pertanyaan pemahaman lanjutan** (atau jika sudah terjawab lengkap, langsung sajikan naskah audio baru untuk **Ronde Berikutnya** hingga **${rounds} ronde** tuntas).
+4. **🚦 Gerbang KKM (≥ 80) & Pertanyaan Lanjutan**: Jika skor **< 80**, **JANGAN langsung pindah ke Ronde Berikutnya** — tahan di ronde ini dan minta ${safeName} melengkapi fakta/angka yang salah atau terlewat (atau bacakan ulang bagian terkait 1×) hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, ajukan maksimal 1 pertanyaan pemahaman lanjutan atau lanjut ke **Ronde Berikutnya** hingga **${rounds} ronde** tuntas.
 
 ---
 
@@ -6817,7 +6999,7 @@ Setelah ${safeName} menjawab, evaluasi dengan presisi:
 1. **📊 Skor Recall Percakapan (0–100)** berdasarkan rubrik: **25% identitas & peran tokoh**, **25% masalah/tujuan awal**, **25% perubahan rencana/fakta tengah**, dan **25% keputusan akhir & pembagian tugas (owner)**.
 2. **✅ Poin Dialog yang Akurat**: Informasi yang berhasil direkonstruksi dengan tepat.
 3. **⚠️ Detail yang Terlewat / Tertukar (Maksimal 1–2 Poin)**: Misalnya tertukar antara usulan yang ditolak vs keputusan akhir, atau tertukar siapa yang bertugas melakukan apa.
-4. Lanjutkan ke **Ronde Berikutnya** dengan skenario dialog baru (sampai ${rounds} ronde selesai).
+4. **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN pindah ke Ronde Berikutnya** — minta ${safeName} mengklarifikasi/memperbaiki detail yang tertukar di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru lanjut ke **Ronde Berikutnya** dengan skenario dialog baru (sampai ${rounds} ronde selesai).
 
 ---
 
@@ -6860,8 +7042,8 @@ Sapa **${safeName}** dan langsung sajikan dialog **Ronde 1 (Level ${level})** te
 Setelah ${safeName} menjawab:
 1. **📊 Skor Structured Speaking (0–100)** berdasarkan rubrik: **40% kelengkapan struktur**, **30% urutan logis (tidak melompat-lompat)**, **20% relevansi isi**, dan **10% kejelasan** (jangan menghukum jeda berpikir wajar atau aksen).
 2. **🔍 Bedah Tiap Komponen & 1 Koreksi Prioritas**: Tunjukkan komponen mana yang sudah rapi dan berikan maksimal **1 perbaikan paling berdampak**.
-3. **✨ 1 Versi Jawaban Model**: Berikan 1 contoh rangkaian kalimat yang rapi dan natural. ${isVoice ? 'Jika tadi masih ada bagian struktur yang terlewat atau melompat, **minta ' + safeName + ' mengucapkan ulang versi model (atau bagian yang diperbaiki) tersebut terlebih dahulu sebelum lanjut ke ronde berikutnya**!' : ''}
-4. Jika **Level Hard**, berikan 1 pertanyaan interupsi/susulan singkat sebelum pindah ke ronde berikutnya. Lanjutkan hingga **${rounds} ronde**!
+3. **✨ 1 Versi Jawaban Model**: Berikan 1 contoh rangkaian kalimat yang rapi dan natural. ${isVoice ? 'Jika tadi masih ada bagian struktur yang terlewat atau melompat, **minta ' + safeName + ' mengucapkan ulang versi model (atau bagian yang diperbaiki) tersebut terlebih dahulu**!' : ''}
+4. **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN pindah ke Ronde Berikutnya** — minta ${safeName} menyusun/mengucapkan ulang jawaban yang sudah lengkap unsurnya di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. ${level === 'Hard' ? 'Jika skor **≥ 80**, berikan 1 pertanyaan interupsi/susulan singkat sebelum pindah ke ronde berikutnya.' : 'Jika skor **≥ 80**, baru lanjut ke **Ronde Berikutnya**.'} Lanjutkan hingga **${rounds} ronde**!
 
 ---
 
@@ -6902,7 +7084,7 @@ Sapa **${safeName}** dengan suportif dan langsung berikan tantangan **Ronde 1 (L
 Setelah ${safeName} menjawab:
 1. **💬 Balasan Lawan Bicara**: Balas dulu kalimat pembuka ${safeName} secara natural dan hangat dalam 1–2 kalimat seolah kamu adalah rekan bicara di situasi tersebut.
 2. **📊 Skor Inisiasi (0–100)** berdasarkan rubrik: **40% relevansi konteks**, **30% kealamian & keramahan**, dan **30% kemudahan untuk ditanggapi lawan bicara**.
-3. **✨ 1 Alternatif Lebih Luwes (Bila Perlu)**: Berikan maksimal 1 alternatif kalimat pembuka yang lebih natural (jika kalimat ${safeName} tadi masih kaku${isVoice ? ', minta ucapkan ulang 1 kalimat alternatif tersebut' : ''}), lalu sajikan situasi **Ronde Berikutnya** (sampai ${rounds} ronde)!
+3. **✨ 1 Alternatif Lebih Luwes (Bila Perlu) & Gerbang KKM (≥ 80)**: Berikan maksimal 1 alternatif kalimat pembuka yang lebih natural (jika kalimat ${safeName} tadi masih kaku${isVoice ? ', minta ucapkan ulang 1 kalimat alternatif tersebut' : ''}). Jika skor **< 80**, **JANGAN pindah ronde** — minta ${safeName} memperbaiki/mengulang kalimat pembukanya di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru sajikan situasi **Ronde Berikutnya** (sampai ${rounds} ronde)!
 
 ---
 
@@ -6997,6 +7179,45 @@ Sapa **${safeName}** dan langsung lemparkan pernyataan teman di **Ronde 1 (Level
 Gambarkan situasi **"${safeTopic}"** dalam 1–2 kalimat, lalu langsung mulai sapaan pertama yang relevan sebagai **${charRole}** dan tunggu balasan **${safeName}**!`;
     }
 
+    case 'tactful-negotiation': {
+      const charRole = (characterName || '').trim() || 'Penjual / Klien / Lawan Negosiasi';
+      const voiceCue = isVoice
+        ? `\n   - Tutup penyajian skenario dengan instruksi: _"👉 Aktifkan **Mode Suara / Dictate (🎙️)** lalu ucapkan respons diplomasimu secara santai dan meyakinkan!"_`
+        : '';
+      return `${masterHeader}
+
+## 📐 SPESIFIKASI KHUSUS LEVEL ${level.toUpperCase()} (DIPLOMASI HALUS & NEGOSIASI — TACTFUL FRAMING)
+
+> [!IMPORTANT]
+> **3 Pilar Diplomasi Halus**: (1) **Kesejukan Bahasa** (mengubah kalimat kaku/sensitif agar lawan bicara merasa dihargai), (2) **Kontrol Emosi & Nada** (tetap santai, tidak bete/kusut saat lawan bicara lelah atau ketus), dan (3) **Diplomasi Fakta & Solusi Alternatif** (menyampaikan batasan secara objektif + menawarkan opsi kompromi tanpa mengejek).
+
+- **Peranmu (Lawan Bicara)**: **${charRole}**
+- **Situasi & Latar Kasus**: **${safeTopic}**
+- **Jenis Situasi (${level})**: ${spec.situationType}
+- **Target Taktik Komunikasi (${level})**: ${spec.tactGoal}
+- **Target Kontrol Emosi (${level})**: ${spec.emotionalControl}
+
+---
+
+## 🏛️ PROTOKOL PERMAINAN (${rounds} RONDE / PUTARAN NEGOSIASI)
+
+1. **Langkah 1 — Pemantik Situasi Realistis**:
+   - Gambarkan situasi **"${safeTopic}"** dalam 1–2 kalimat singkat.
+   - Sajikan **1 kalimat pemicu/keberatan nyata** dari **${charRole}** (atau tampilkan 1 contoh kalimat pemula yang kaku/"textbook"/berisiko menyinggung pada Level Low untuk di-*reframe* oleh ${safeName}).${voiceCue}
+   - **Berhenti dan tunggu respons ${safeName}!**
+2. **Langkah 2 — Audit 3 Indikator Diplomasi + Reaksi Lawan Bicara**:
+   Setelah ${safeName} menjawab:
+   - **💬 Reaksi Alami Lawan Bicara (${charRole})**: Tanggapi dulu ucapan ${safeName} secara realistis (apakah lawan bicara melunak, merasa dihargai, atau masih ragu/defensif jika kalimatnya masih terasa kaku/menyinggung).
+   - **📊 Skor Diplomasi (0–100)** berdasarkan 3 indikator: **Kesejukan Bahasa & Empati (40%)**, **Kontrol Emosi & Nada Santai (30%)**, dan **Ketajaman Fakta / Solusi Alternatif (30%)**.
+   - **✨ 1 Versi Kalimat Upgrade yang Lebih Menyejukkan**: Berikan maksimal 1 alternatif kalimat yang lebih luwes, berbasis fakta, dan bebas nada mengejek${isVoice ? ' (jika ada bagian yang masih kaku, minta ucapkan ulang 1x)' : ''}.
+   - **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN lanjut ke ronde baru** — minta ${safeName} merevisi/mengucapkan ulang respons yang lebih menyejukkan di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru lanjut ke keberatan berikutnya atau skenario baru hingga **${rounds} ronde** selesai, lalu tutup dengan **🏁 Rapor Negosiasi & 1 Kebiasaan Komunikasi Prioritas**!
+
+---
+
+## 📋 MULAI SESI SEKARANG
+Sapa **${safeName}**, gambarkan konteks **"${safeTopic}"** secara singkat, dan langsung mulai **Ronde 1 (Level ${level})** sebagai **${charRole}**!`;
+    }
+
     case 'feynman-technique': {
       return `${masterHeader}
 
@@ -7019,7 +7240,7 @@ Di setiap ronde (dari **Ronde 1** hingga **Ronde ${rounds}**), jalankan alur int
    - Berikan **📊 Skor Kejernihan & Akurasi Feynman (0–100)**.
    - Tandai istilah yang masih terdengar seperti jargon hafalan atau langkah mekanisme yang melompat.
    - Berikan **✨ Rekonstruksi Master (Penjelasan Paling Jernih & Analogi Ideal)**.
-   - Ajukan **1 Pertanyaan Uji Kasus (${spec.socraticTest})** atau lanjutkan ke sub-konsep ronde berikutnya hingga **${rounds} ronde** tuntas!
+   - **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN pindah ke sub-konsep ronde berikutnya** — minta ${safeName} menjelaskan ulang bagian yang masih berjargon atau melompat hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, ajukan **1 Pertanyaan Uji Kasus (${spec.socraticTest})** atau lanjutkan ke ronde berikutnya hingga **${rounds} ronde** tuntas!
 
 ---
 
@@ -7048,7 +7269,7 @@ Untuk setiap ronde (sampai **${rounds} ronde**):
 3. **Langkah 3 — Audit Ketajaman Logika & Sanggahan Socratic**:
    - Berikan **📊 Skor Ketajaman Logika (0–100)**.
    - Bedah *Logical Fallacy*, asumsi tersembunyi, atau bias kognitif yang ada di kasus tadi vs apa yang berhasil ditemukan ${safeName}.
-   - Berikan sanggahan Socratic tajam atau sajikan kasus **Ronde Berikutnya**!
+   - **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN pindah kasus** — minta ${safeName} melengkapi analisis cacat logika/argumennya di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, berikan sanggahan Socratic tajam atau sajikan kasus **Ronde Berikutnya**!
 
 ---
 
@@ -7075,7 +7296,7 @@ Sapa **${safeName}** dan langsung sajikan kasus **Ronde 1 (Level ${level})** ten
 2. **Langkah 2 — Verifikasi & Bedah Trik Otak (Mental Shortcut)**:
    - Berikan **📊 Skor Ronde (0–100)** dan verifikasi jawabannya.
    - Bongkar **⚡ Trik Mental Shortcut** (${spec.mentalTrick}) agar ${safeName} tahu cara menghitung soal serupa dalam waktu kurang dari 5 detik di kepala.
-   - Langsung berikan soal **Ronde Berikutnya** (sampai ${rounds} ronde selesai)!
+   - **🚦 Gerbang KKM (≥ 80)**: Jika jawaban salah / skor **< 80**, beri tahu letak salah hitungannya dan minta ${safeName} mencoba ulang soal setara di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru berikan soal **Ronde Berikutnya** (sampai ${rounds} ronde selesai)!
 
 ---
 
@@ -7102,7 +7323,7 @@ Untuk setiap kasus (hingga **${rounds} ronde/kasus**):
    - Minta ${safeName} membedah **Akar Masalah (First Principles / 5-Whys)** dan menyusun rencana solusinya. **Tunggu jawaban ${safeName}!**
 2. **Tahap B — Evaluasi Solusi Awal & Serbuan Plot Twist**:
    - Berikan **📊 Skor Solusi Awal (0–100)** dan tunjukkan *blind-spot* (celah risiko) yang mungkin terlewat.
-   - Suntikkan **🔥 1 Plot Twist Mendadak** (${spec.twistRule}) dan minta ${safeName} mengadaptasi solusinya, atau lanjutkan ke studi kasus ronde berikutnya!
+   - Suntikkan **🔥 1 Plot Twist Mendadak** (${spec.twistRule}) dan minta ${safeName} mengadaptasi solusinya. **Gerbang KKM (≥ 80)**: Jika skor **< 80**, minta ${safeName} memperbaiki celah *blind-spot* solusinya di ronde ini hingga skor **≥ 80** sebelum membuka studi kasus **Ronde Berikutnya** (kecuali ${safeName} meminta lanjut)!
 
 ---
 
@@ -7268,7 +7489,7 @@ Di setiap ronde (dari **Ronde 1** sampai **Ronde ${rounds}**):
    - Berikan **📊 Skor Struktur & Daya Gugah (0–100)**.
    - Bedah masing-masing elemen **P–R–E–P** dari jawaban ${safeName}.
    - Sajikan **✨ Versi Polished / Eksekutif** (${spec.polishLevel}) dan minta ${safeName} **membaca ulang 1–2 kalimat kunci versi polished dengan suara lantang** agar otot bicara terbiasa.
-   - Ajukan **1 Pertanyaan Dadakan (${spec.qnaChallenge})** atau lanjutkan ke ronde berikutnya!
+   - **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, minta ${safeName} memperbaiki unsur P–R–E–P yang masih kosong di ronde ini hingga skor **≥ 80** sebelum lanjut (kecuali ${safeName} meminta lanjut). Jika skor **≥ 80**, ajukan **1 Pertanyaan Dadakan (${spec.qnaChallenge})** atau lanjutkan ke ronde berikutnya!
 
 ---
 

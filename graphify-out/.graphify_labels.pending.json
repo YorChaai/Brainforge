@@ -1,7 +1,9 @@
 {
-  "3": "release_wifi_adb.py",
-  "5": "syncWebLabWithWorkspace",
-  "6": "BrainForgeHandler",
+  "2": "main.dart",
+  "3": "server.py",
+  "5": "_AppLaunchCardState",
+  "6": "syncWebLabWithWorkspace",
+  "9": "build_standalone.py",
   "12": "🏛️ ARSITEKTUR ISI SETIAP MODUL (STRUKTUR 5 PILAR ADAPTIF)",
   "13": "promt Kutip.md",
   "14": "Ponytail: The Lazy Senior Developer",
@@ -10,5 +12,12 @@
   "17": "chatgpt2.md",
   "18": "chatgpt3.md",
   "19": "promt2.0.md",
-  "20": "Promt Formal.md"
+  "20": "Promt Formal.md",
+  "21": "CompletedProcess",
+  "22": "Path",
+  "23": "widget_test.dart",
+  "24": "_GridPainter",
+  "25": "_openDualSettings",
+  "26": "BrainForgeApp",
+  "27": "getInggriskuUrl"
 }

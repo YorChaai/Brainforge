@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "BrainForge.AI — Gemini Auto-Fill",
-  "version": "1.1.0",
-  "description": "Otomatis mengisi prompt dari BrainForge.AI langsung ke kolom Ask Gemini tanpa perlu Ctrl+V.",
+  "name": "BrainForge.AI — Gemini Auto-Fill & Inggrisku Fullscreen",
+  "version": "1.2.0",
+  "description": "Otomatis mengisi prompt BrainForge.AI ke Ask Gemini dan membuat tampilan Inggrisku.AI fullscreen bebas banner Gemini seperti di Android.",
   "content_scripts": [
     {
       "matches": ["https://gemini.google.com/*"],
