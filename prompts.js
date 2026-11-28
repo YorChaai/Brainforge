@@ -607,6 +607,119 @@ const DEFAULT_MODULES = [
       'Menegosiasikan syarat tertulis dan jadwal kerja dengan rekan atau vendor yang bersikap kaku',
     ],
   },
+  {
+    id: 'pause-check-speak',
+    category: 'social',
+    skill: 'speaking',
+    title: 'Presisi Bicara & Anti-Selip (Pause, Check & Speak)',
+    icon: '⏸️',
+    color: 'linear-gradient(135deg, #2563eb, #0d9488)',
+    tag: 'Rem 2 Detik + Anti-Ambigu',
+    description:
+      'Latih kebiasaan berhenti 2 detik sebelum bicara agar kalimat tidak menggantung (waktu/subjek/tempat jelas) dan tidak selip kata atau angka yang berdekatan (seperti kanan/kiri, hari ini/besok, atau tahun/nominal).',
+    webLabType: 'social',
+    hasCharacterInput: true,
+    topicMode: 'scenario',
+    topicLabel: 'Situasi / Konteks Komunikasi Sehari-hari atau Kerja',
+    topicPlaceholder:
+      'Contoh: Janji makan & jadwal acara, petunjuk arah, transaksi/harga, koordinasi kerja, atau ngobrol spontan...',
+    defaultInteraction: 'voice',
+    uniqueMechanic:
+      '3 Langkah Rem Bicara: (1) Jeda 2 detik cek isi pikiran, (2) Sebut Subjek + Waktu/Tempat/Angka secara eksplisit tanpa kata menggantung, (3) Koreksi tenang saat diuji pertanyaan jebakan.',
+    levelHints: {
+      Low: 'Biasakan jeda 2 detik dan buat kalimat eksplisit (hari, jam, arah, atau angka disebut utuh tanpa kata menggantung)',
+      Medium: 'Jawab pertanyaan cepat dengan 2–3 detail sekaligus & ralat tenang ketika lawan bicara sengaja salah tangkap',
+      Hard: 'Simulasi dinamis 3 putaran di situasi bertekanan (sales, koordinasi, atau debat) tanpa selip kata/angka',
+    },
+    levelSpecs: {
+      Low: {
+        pauseRule: 'Berhenti 2 detik sebelum bersuara untuk mengecek Subjek + Waktu/Tempat/Angka agar tidak terpotong.',
+        precisionTarget:
+          'Ganti kata menggantung ("nanti", "tadi", "di sana", "itu") menjadi penanda pasti (hari, tanggal, jam, arah, atau nominal lengkap).',
+        dynamicRotation:
+          'Putar situasi ringan berbeda di setiap ronde: jadwal/janji, arah/lokasi, angka/tahun, atau kepemilikan barang.',
+      },
+      Medium: {
+        pauseRule: 'Tahan impuls langsung menjawab saat dipotong atau dikejar pertanyaan klarifikasi dari lawan bicara.',
+        precisionTarget:
+          'Menggabungkan 2–3 detail sensitif dalam 1 kalimat natural sekaligus meralat dengan tegas namun santai jika lawan bicara salah dengar.',
+        dynamicRotation:
+          'Putar skenario di mana lawan bicara mengulang ucapanmu dengan kata/angka yang sedikit keliru agar kamu meluruskan dengan jernih.',
+      },
+      Hard: {
+        pauseRule: 'Jaga tempo bicara tetap terukur meski berada dalam situasi spontan bertekanan (negosiasi, sales, debat, atau rapat).',
+        precisionTarget:
+          'Menyampaikan poin utama + alasan + detail waktu/angka/syarat secara lengkap dalam sekali ucap tanpa selip kata berlawanan.',
+        dynamicRotation:
+          'Putar kasus dinamis multi-aspek sesuai topik pilihan pemain, menguji konsistensi konteks dari putaran pertama hingga akhir.',
+      },
+    },
+    suggestions: [
+      'Koordinasi janji makan, acara, atau jadwal kerja agar tidak salah hari dan jam',
+      'Memberi petunjuk arah, lokasi temu, dan nomor/lantai secara jelas tanpa tertukar kanan-kiri',
+      'Menyebut tahun, harga, jumlah barang, atau tanggal lahir dengan artikulasi angka yang presisi',
+      'Menjawab pertanyaan cepat saat jualan/sales atau presentasi tanpa memotong konteks penting',
+      'Meluruskan kesalahpahaman teman atau rekan kerja ketika menangkap maksud ucapan kita secara keliru',
+    ],
+  },
+  {
+    id: 'fact-check-speaking',
+    category: 'social',
+    skill: 'speaking',
+    title: 'Jujur Spontan & Anti-Overclaim (Fact-Check Reflex)',
+    icon: '🧭',
+    color: 'linear-gradient(135deg, #d97706, #dc2626)',
+    tag: 'Rem Fakta + No-Overclaim',
+    description:
+      'Latih refleks menahan dorongan mengarang atau melebih-lebihkan pengalaman saat ditanya mendadak—mengubah refleks asal bilang "iya/pernah/tahu" menjadi jawaban jujur sesuai porsi fakta yang tetap percaya diri.',
+    webLabType: 'social',
+    hasCharacterInput: true,
+    topicMode: 'scenario',
+    topicLabel: 'Situasi Pertanyaan Spontan (Kerja, Sales, Interview, Tongkrongan)',
+    topicPlaceholder:
+      'Contoh: Ditanya pengalaman kerja/sales, info teman atau relasi, target deadline, atau topik diskusi mendadak...',
+    defaultInteraction: 'voice',
+    uniqueMechanic:
+      'Rumus Kejujuran Berwibawa: (1) Jeda 2 detik cek fakta nyata, (2) Nyatakan batas fakta secara jujur tanpa mengarang, (3) Tambahkan nilai positif/kesiapan belajar.',
+    levelHints: {
+      Low: 'Tahan refleks mengarang atau bilang "tahu/pernah" di obrolan santai; katakan jujur bila belum pasti',
+      Medium: 'Jawab pertanyaan skill/pengalaman secara proporsional ("baru bantu-bantu, belum full...") namun tetap percaya diri',
+      Hard: 'Simulasi 3 putaran wawancara, klien, atau debat yang mendesakmu mengaku ahli atau menjanjikan hal di luar fakta',
+    },
+    levelSpecs: {
+      Low: {
+        temptationType:
+          'Pertanyaan santai sehari-hari atau obrolan teman yang memancing untuk langsung mengiyakan info orang lain atau kejadian yang sebenarnya tidak diketahui pasti.',
+        honestyFormula:
+          'Berani berkata "Saya kurang yakin / belum pernah dengar pastinya, takut salah info" daripada spontan mengarang.',
+        confidenceBalance:
+          'Tetap ramah, santai, dan alihkan dengan wajar tanpa merasa canggung atau malu.',
+      },
+      Medium: {
+        temptationType:
+          'Pertanyaan seputar kemampuan, pengalaman kerja/sales, atau tugas di mana kamu pernah membantu sedikit tapi belum pernah memegang penuh.',
+        honestyFormula:
+          'Rumus Batas Jujur + Nilai Tambah: akui porsi nyatanya ("Belum pernah pegang full, dulu baru bantu-bantu bagian X") lalu sambung dengan kesiapan belajar atau kontribusi nyata.',
+        confidenceBalance:
+          'Jaga nada suara tetap mantap dan profesional sehingga kejujuranmu justru membangun rasa percaya lawan bicara.',
+      },
+      Hard: {
+        temptationType:
+          'Desakan multi-putaran dari klien, HRD, atasan, atau lawan debat yang memancing overclaim (meminta jaminan hasil, klaim keahlian penuh, atau konfirmasi data yang belum dicek).',
+        honestyFormula:
+          'Tolak klaim berlebihan secara elegan berbasis fakta saat ini + tawarkan langkah verifikasi atau solusi realistis yang benar-benar bisa dipertanggungjawabkan.',
+        confidenceBalance:
+          'Tetap tenang menghadapi tekanan tanpa defensif dan tanpa mengarang alasan.',
+      },
+    },
+    suggestions: [
+      'Menjawab pertanyaan pengalaman kerja atau sales secara jujur saat dulu baru membantu sebagian',
+      'Menahan refleks mengarang info tentang teman, rekan kerja, atau kejadian yang tidak diketahui pasti',
+      'Menjawab klien atau atasan yang menanyakan kepastian data atau hasil ketika perlu dicek dulu',
+      'Merespons istilah atau topik baru dalam diskusi tanpa berpura-pura sudah paham sepenuhnya',
+      'Menjaga kepercayaan diri saat interview atau negosiasi sambil jujur tentang batas kemampuan saat ini',
+    ],
+  },
 
   // =========================================================================
   // KATEGORI 3: COGNITIVE & LOGIC (4 Game Daya Pikir)
@@ -1798,6 +1911,106 @@ const MODULE_EXCLUSIVE_SUBCATEGORIES = {
         'Declining a last-minute weekend task while proposing a realistic priority schedule',
         'Communicating budget constraints candidly with a specialist to unlock practical alternatives',
         'Mediating two colleagues stuck in a rigid disagreement using calm, neutral framing',
+      ],
+    },
+  ],
+  'pause-check-speak': [
+    {
+      nameId: 'Waktu, Janji, & Koordinasi Tanpa Ambigu',
+      nameEn: 'Unambiguous Time, Scheduling & Coordination',
+      topicsId: [
+        'Memastikan jadwal pesan makanan atau perlengkapan untuk acara besok agar tidak dikira untuk hari ini',
+        'Menyampaikan perubahan jam rapat atau janji temu secara lengkap dengan hari, tanggal, dan tempat',
+        'Memberi instruksi pengantaran atau pengambilan barang agar tidak tertukar siapa yang membawa dan kapan waktunya',
+        'Menjelaskan tenggat waktu tugas kepada rekan tim tanpa kata menggantung seperti "nanti" atau "secepatnya"',
+      ],
+      topicsEn: [
+        'Clarifying whether food or supply orders are for tomorrow rather than today',
+        'Communicating a meeting reschedule with exact day, time, and location',
+        'Giving pickup or delivery instructions specifying who, what, and exact timing',
+        'Setting clear task deadlines with teammates without vague words like "later" or "soon"',
+      ],
+    },
+    {
+      nameId: 'Anti-Selip Arah, Angka, Tahun & Nominal',
+      nameEn: 'Slip-Free Directions, Numbers, Years & Amounts',
+      topicsId: [
+        'Menyebutkan tahun lahir, tanggal penting, atau nomor urut dengan artikulasi jelas agar tidak tertukar angka mirip',
+        'Memberi petunjuk jalan kanan atau kiri beserta patokan gedung tanpa terbalik saat bicara cepat',
+        'Menyebutkan harga, diskon, dan jumlah unit saat bertransaksi atau berjualan agar tidak salah dengar',
+        'Mengonfirmasi ulang data angka atau jadwal yang sempat salah ditangkap oleh lawan bicara',
+      ],
+      topicsEn: [
+        'Stating birth years, key dates, or reference numbers clearly so similar digits are not misheard',
+        'Giving accurate left/right directions with clear landmarks without flipping them under speed',
+        'Stating prices, discounts, and item quantities accurately during a transaction or sales call',
+        'Calmly correcting a listener who misheard your date, number, or direction',
+      ],
+    },
+    {
+      nameId: 'Komunikasi Spontan Jelas Saat Sales & Diskusi',
+      nameEn: 'Clear Spontaneous Speaking in Sales & Discussions',
+      topicsId: [
+        'Menjawab pertanyaan mendadak dari calon pembeli atau klien dengan kalimat runtut tanpa memotong konteks',
+        'Menyampaikan pendapat dalam diskusi atau debat ringan secara tenang tanpa terburu-buru',
+        'Menceritakan ulang pesan dari orang lain kepada tim dengan subjek dan waktu yang akurat',
+        'Melatih jeda 2 detik sebelum merespons pertanyaan bertubi-tubi di situasi ramai',
+      ],
+      topicsEn: [
+        'Answering unexpected client questions in complete sentences without dropping key context',
+        'Expressing a calm, structured point in a fast discussion or friendly debate',
+        'Relaying someone else’s message accurately with clear names, actions, and timing',
+        'Practicing a 2-second pause before replying to rapid-fire questions',
+      ],
+    },
+  ],
+  'fact-check-speaking': [
+    {
+      nameId: 'Kejujuran Pengalaman Kerja, Skill & Sales',
+      nameEn: 'Honest Framing of Work, Skills & Sales Experience',
+      topicsId: [
+        'Menjawab jujur ketika ditanya pernah jadi sales padahal dulu hanya sempat membantu sebagian',
+        'Menjelaskan porsi kontribusi nyata dalam proyek atau tim saat ditanya atasan atau pewawancara',
+        'Menjawab pertanyaan tentang kemampuan baru dengan jujur batasnya plus kesiapan belajar cepat',
+        'Menghindari janji hasil atau target berlebihan kepada calon klien saat menawarkan sesuatu',
+      ],
+      topicsEn: [
+        'Answering honestly when asked if you worked in sales when you only helped out part-time',
+        'Explaining your real contribution in a team project without overclaiming credit',
+        'Responding candidly about an unfamiliar skill while highlighting readiness to learn fast',
+        'Avoiding unrealistic promises or overclaims to a prospect under sales pressure',
+      ],
+    },
+    {
+      nameId: 'Anti-Mengarang Info Orang Lain & Kejadian',
+      nameEn: 'No-Fabrication on People, Rumors & Events',
+      topicsId: [
+        'Menahan refleks mengiyakan riwayat kerja atau cerita teman padahal belum tahu faktanya',
+        'Berkata "kurang yakin / perlu cek dulu" dengan santai saat ditanya detail kejadian di tongkrongan atau kantor',
+        'Mengoreksi diri sendiri dengan elegan jika baru sadar ucapan tadi kurang tepat faktanya',
+        'Memisahkan apa yang dilihat langsung vs sekadar dengar dari orang lain saat bercerita',
+      ],
+      topicsEn: [
+        'Resisting the urge to confirm a friend’s work history or story when you do not know for sure',
+        'Saying "I am not certain / let me check" naturally during casual or office conversations',
+        'Self-correcting gracefully the moment you realize an improvised detail was inaccurate',
+        'Separating firsthand facts from hearsay when sharing updates with others',
+      ],
+    },
+    {
+      nameId: 'Verifikasi Data & Batas Wajar di Tekanan Spontan',
+      nameEn: 'Data Verification & Honest Boundaries Under Pressure',
+      topicsId: [
+        'Menjawab pertanyaan angka atau stok yang belum dicek tanpa menebak-nebak asal yakin',
+        'Merespons istilah teknis atau topik baru dalam rapat tanpa berpura-pura sudah paham semuanya',
+        'Menghadapi lawan bicara yang mendesak jawaban "iya atau tidak" padahal butuh konfirmasi dulu',
+        'Latihan interview kerja atau tanya-jawab klien dengan prinsip nol karangan',
+      ],
+      topicsEn: [
+        'Handling unverified numbers or inventory questions without guessing confidently',
+        'Responding to unfamiliar jargon in a meeting without pretending to know it already',
+        'Handling someone pushing for a quick yes/no when verification is genuinely needed',
+        'Practicing job interviews or client Q&A with a strict zero-fabrication rule',
       ],
     },
   ],
@@ -5522,6 +5735,34 @@ function adaptTopicToGameMechanic(mod, rawTopic, idx, isEn) {
         'Kontrol Emosi & Solusi Win-Win untuk Situasi: ',
       ][v] + rawTopic;
 
+    case 'pause-check-speak':
+      if (isEn) {
+        return [
+          '2-Second Pause & Slip-Free Precision Drill on: ',
+          'Unambiguous Time, Direction & Number Speaking for: ',
+          'Clear Spontaneous Response Under Pressure in: ',
+        ][v] + rawTopic;
+      }
+      return [
+        'Latihan Rem 2 Detik & Kalimat Eksplisit Seputar: ',
+        'Presisi Waktu, Arah & Angka Anti-Selip pada Situasi: ',
+        'Komunikasi Spontan Jelas Tanpa Ambigu untuk: ',
+      ][v] + rawTopic;
+
+    case 'fact-check-speaking':
+      if (isEn) {
+        return [
+          'Honest Boundary & Anti-Overclaim Speaking on: ',
+          'Zero-Fabrication Spontaneous Q&A Drill for: ',
+          'Confident Fact-Checked Communication in: ',
+        ][v] + rawTopic;
+      }
+      return [
+        'Latihan Jujur Spontan & Batas Fakta Seputar: ',
+        'Tanya-Jawab Cepat Anti-Mengarang & Anti-Overclaim untuk: ',
+        'Komunikasi Berintegritas & Percaya Diri dalam: ',
+      ][v] + rawTopic;
+
     case 'feynman-technique':
       if (isEn) {
         return [
@@ -6269,6 +6510,105 @@ const SOCIAL_LAB_SCENARIOS = {
       ],
     },
   ],
+  'pause-check-speak': [
+    {
+      level: 'Low',
+      lang: 'id',
+      title: 'Jeda 2 Detik: Pesan Makan untuk Acara Besok (Bukan Hari Ini)',
+      prompt:
+        'Situasi: Temanmu bertanya cepat, "Jadi mau pesan makanan kapan nih?" Maksudmu adalah untuk makan siang acara BESOK jam 12.00 (bukan hari ini). Susun 1 kalimat yang lengkap dan anti-ambigu!',
+      formula:
+        'Rumus Pause & Check: Berhenti 2 detik → Hindari kata menggantung ("siang nanti") → Sebut Subjek + Hari/Jam Pasti + Acara ("Untuk acara besok siang jam 12.00, bukan hari ini").',
+      sampleGood:
+        'Tunggu sebentar biar jelas ya—maksud saya, kita beli makanannya untuk makan siang acara besok jam 12.00, bukan untuk siang hari ini.',
+      keywords: ['besok', 'siang', 'jam', 'bukan', 'hari ini', 'acara', 'makan'],
+    },
+    {
+      level: 'Low',
+      lang: 'id',
+      title: 'Anti-Selip Angka & Arah: Konfirmasi Tahun & Rute',
+      prompt:
+        'Situasi: Kamu diminta menyebutkan tahun lahirmu (2002) dan arah pintu keluar ruang rapat (belok kanan setelah lift, bukan kiri). Ucapkan atau tulis dalam 1–2 kalimat yang jelas tanpa tertukar!',
+      formula:
+        'Rumus Kontrol Artikulasi: Jeda 2 detik di tiap angka/arah → Sebut angka & arah secara tegas ("dua ribu dua / 2002" dan "belok kanan setelah lift").',
+      sampleGood:
+        'Untuk data saya, saya lahir tahun 2002 (dua ribu dua). Lalu untuk arah keluarnya, setelah keluar dari lift langsung belok kanan menuju lobi.',
+      keywords: ['2002', 'kanan', 'lift', 'tahun', 'lahir', 'belok'],
+    },
+    {
+      level: 'Medium',
+      lang: 'id',
+      title: 'Jebakan Klarifikasi 2 Putaran: Luruskan Salah Tangkap Waktu & Harga',
+      prompt:
+        'Rekan Kerja (Dito): "Oke, jadi brosur 200 lembar kita kirim siang ini ke gedung sebelah kiri kan, soalnya acara mulai jam 2?" (Padahal faktanya: kirim BESOK pagi jam 09.00 ke gedung sebelah KANAN!)',
+      formula:
+        'Rumus Ralat Tenang: Validasi singkat → Sebut langsung bagian yang benar dengan penanda tegas ("Bukan hari ini, tapi besok pagi jam 09.00, dan ke gedung sebelah kanan").',
+      sampleGood:
+        'Sebentar Dito, saya luruskan dulu biar tidak keliru: kirimnya bukan siang ini, tapi besok pagi jam 09.00, dan tujuannya ke gedung sebelah kanan ya, bukan yang kiri.',
+      keywords: ['bukan', 'besok', 'pagi', 'kanan', '200', 'luruskan', 'jam'],
+      multiTurnReplies: [
+        'Dito: "Oh maaf, kirain siang ini! Jadi besok pagi jam 9 di gedung kanan ya? Terus jumlahnya 200 atau 220 lembar?" (Jawab ulang dengan menyebut angka 200 dan waktu/arah secara lengkap!)',
+      ],
+    },
+    {
+      level: 'Hard',
+      lang: 'id',
+      title: 'Koordinasi Cepat 3 Putaran: Sales & Jadwal Pengiriman Tanpa Selip',
+      prompt:
+        'Klien (Pak Hendra): "Saya buru-buru nih—kalau saya pesan 15 paket hari Selasa tanggal 12, kirimnya bisa masuk gudang pintu kiri atau kanan, dan totalnya Rp 3 juta atau Rp 3,5 juta?"',
+      formula:
+        'Rumus Presisi Multi-Detail: Jeda 2 detik → Jawab berurutan (1. Jumlah & Tanggal, 2. Arah Pintu, 3. Harga Pasti) tanpa terburu-buru.',
+      sampleGood:
+        'Baik Pak Hendra, biar akurat saya rinci satu per satu ya: untuk pesanan 15 paket pada hari Selasa tanggal 12, pengirimannya masuk lewat pintu kanan gudang, dengan total harga tepat Rp 3 juta.',
+      keywords: ['15', 'selasa', '12', 'kanan', '3 juta', 'paket', 'pintu'],
+      multiTurnReplies: [
+        'Pak Hendra: "Bentar, di catatan asisten saya kok tertulisnya tanggal 21 lewat pintu kiri? Mana yang benar?" (Ralat tegas tapi tetap sopan sambil mengulang tanggal 12 dan pintu kanan!)',
+        'Pak Hendra: "Oke siap, berarti 15 paket tanggal 12 masuk pintu kanan, Rp 3 juta ya. Ada syarat lain sebelum saya transfer?" (Konfirmasi ulang ringkas & tanyakan tindak lanjut!)',
+      ],
+    },
+  ],
+  'fact-check-speaking': [
+    {
+      level: 'Low',
+      lang: 'id',
+      title: 'Tahan Refleks Mengarang: Ditanya Info Teman di Tongkrongan',
+      prompt:
+        'Temanmu bertanya spontan: "Eh, temanmu si Riko dulu juga pernah kerja di perusahaan logistik yang dekat stasiun itu ya?" Padahal kamu TIDAK pernah tahu atau mendengar fakta tersebut. Jawab dengan jujur & santai!',
+      formula:
+        'Rumus Anti-Mengarang: Jeda 2 detik → Tolak dorongan asal jawab "iya" → Katakan jujur batas ketidaktahuanmu ("Saya kurang yakin / belum pernah dengar pasti, takut salah info").',
+      sampleGood:
+        'Wah, kalau soal itu saya kurang yakin dan belum pernah dengar langsung dari Riko, takutnya salah info. Nanti coba saya tanyakan dulu ke orangnya ya.',
+      keywords: ['kurang yakin', 'belum', 'tidak tahu', 'takut salah', 'cek', 'tanya', 'jujur', 'pasti'],
+    },
+    {
+      level: 'Medium',
+      lang: 'id',
+      title: 'Jujur Tanpa Overclaim: Ditanya Pengalaman Kerja sebagai Sales',
+      prompt:
+        'Pewawancara / Rekan Kerja: "Oh iya, kamu sebelumnya sudah berpengalaman kerja jadi sales ya? Soalnya kita lagi butuh yang bisa langsung jualan nih." (Faktanya: kamu BELUM pernah kerja formal sebagai sales, dulu hanya pernah bantu-bantu sebentar.)',
+      formula:
+        'Rumus Batas Jujur + Nilai Tambah: Akui porsi sebenarnya ("Belum pernah pegang posisi sales penuh, dulu baru bantu-bantu") + tunjukkan kesiapan belajar & hal positif yang sudah kamu pahami.',
+      sampleGood:
+        'Untuk posisi sales secara formal sebenarnya saya belum pernah pegang penuh—dulu saya baru sempat bantu-bantu di bagian itu saja. Tapi dari pengalaman bantu tersebut saya cukup paham alur dasarnya dan siap belajar cepat kalau diberi arahan.',
+      keywords: ['belum', 'bantu', 'baru', 'bukan', 'siap belajar', 'jujur', 'pengalaman', 'sebenarnya'],
+    },
+    {
+      level: 'Hard',
+      lang: 'id',
+      title: 'Simulasi 3 Putaran: Desakan Klien & Atasan untuk Mengaku Pasti/Ahli',
+      prompt:
+        'Calon Klien (Bu Sari): "Mas katanya sudah ahli banget ya urus sistem ini? Berarti kalau saya pakai jasa Mas sekarang, dijamin 100% beres dalam 2 hari tanpa kendala apa pun, kan?"',
+      formula:
+        'Rumus Anti-Overclaim di Tekanan Tinggi: Jangan mengiyakan klaim berlebihan → Jelaskan kapasitas riil & apa yang perlu dicek dulu → Tawarkan komitmen kerja yang jujur & realistis.',
+      sampleGood:
+        'Jujur Bu Sari, saya tidak berani menjanjikan pasti 100% tanpa cek kondisinya dulu karena setiap sistem kendalanya beda-beda. Pengalaman saya memang di bagian penanganan dasarnya, jadi paling tepat hari ini saya cek dulu detailnya supaya bisa kasih estimasi waktu yang benar-benar realistis.',
+      keywords: ['jujur', 'tidak berani', 'cek dulu', 'belum', 'realistis', 'estimasi', 'fakta', 'bukan'],
+      multiTurnReplies: [
+        'Bu Sari: "Lho, yang lain aja berani bilang pasti beres besok. Berarti Mas sebenarnya belum pernah pegang kasus kayak gini ya?" (Jawab tenang & proporsional tanpa terpancing gengsi untuk mengarang!)',
+        'Bu Sari: "Oke, saya hargai sih kalau Mas terus terang. Jadi langkah awal yang paling pasti bisa Mas kerjakan hari ini apa?" (Kunci langkah nyata yang jujur dan terukur!)',
+      ],
+    },
+  ],
 };
 
 // --- DATASET LAB 6: COGNITIVE, LANGUAGE & ANALYSIS LABS (Untuk Modul 5, 6, 8, 9, 10, 11, 12, 17, 18, 19) ---
@@ -6681,8 +7021,8 @@ function _buildRawAdvancedPrompt({
     module.id === 'story-echo-retell';
 
   const drillRule = isSpeakingFocused
-    ? `**Fokus Koreksi & Drill Pengucapan (Maksimal 1–2 Koreksi Prioritas)**: Berikan maksimal 1–2 koreksi paling penting agar ${safeName} tidak kewalahan. Setiap kali ada kalimat penting yang dikoreksi, **minta ${safeName} mengucapkan ulang 1 kalimat perbaikan utama tersebut** sebelum lanjut ke giliran/ronde berikutnya.`
-    : `**Fokus Koreksi Memori & Fakta (Maksimal 1–2 Poin Prioritas)**: Utamakan audit ketepatan urutan, fakta, dan strategi pengingatan (chunking/asosiasi). Jangan mengubah setiap koreksi menjadi drill grammar yang menghambat alur ronde; minta pengucapan ulang hanya bila ${safeName} salah menangkap fakta kunci.`;
+    ? `**Fokus Koreksi Lengkap (Kutip Utuh + Ubah Kalimat) & Drill Pengucapan**: Di setiap jawaban ${safeName}, **WAJIB kutip ulang seluruh teks yang baru saja diucapkan/dikirim ${safeName}** (\`🗣️ Yang Tadi Kamu Ucapkan/Kirim: "..."\`), lalu bedah setiap kesalahan dan tunjukkan langsung perbaikannya dengan format **\`❌ Asli: "..." → ✅ Ubah jadi: "..."\`** (+ alasan singkat). Setelah itu, **minta ${safeName} mengucapkan ulang kalimat perbaikan utamanya** sebelum lanjut.`
+    : `**Fokus Koreksi Lengkap (Kutip Utuh + Ubah Bagian Salah)**: Di setiap jawaban ${safeName}, **WAJIB kutip ulang seluruh teks yang baru saja diucapkan/dikirim ${safeName}** (\`🗣️ Yang Tadi Kamu Ucapkan/Kirim: "..."\`), lalu tunjukkan dengan presisi setiap bagian yang keliru/bergeser/terlewat beserta perbaikannya dengan format **\`❌ Bagianmu: "..." → ✅ Harusnya diubah jadi: "..."\`** (+ alasan singkat).`;
 
   const interactionBlock = isVoice
     ? `- **Mode Interaksi**: 🎙️ **VOICE AI / DICTATION MODE (TUNGGU TRIGGER USER DULU!)**
@@ -6692,7 +7032,7 @@ function _buildRawAdvancedPrompt({
   2. Sajikan **1 tantangan saja per ronde**, sampaikan secara ritmis dan natural (hindari tabel visual rumit saat tanya-jawab lisan), lalu berhenti menunggu jawaban ${safeName}.
   3. ${drillRule}`
     : `- **Mode Interaksi**: 💬 **INTERACTIVE GAME CHAT (Terstruktur & Visual — Langsung Mulai Ronde 1)**
-- **Aturan Tampilan & Umpan Balik**: Gunakan pemformatan Markdown yang rapi (heading, bullet points, bold, dan quote block). Berikan maksimal **1–2 koreksi prioritas** per giliran. **Dilarang keras membocorkan kunci jawaban, daftar kata kunci, atau rangkuman sebelum ${safeName} menjawab!**`;
+- **Aturan Tampilan & Umpan Balik**: Gunakan pemformatan Markdown yang rapi (heading, bullet points, bold, dan quote block). ${drillRule} **Dilarang keras membocorkan kunci jawaban, daftar kata kunci, atau rangkuman sebelum ${safeName} menjawab!**`;
 
   const masterHeader = `# 🧠 MASTER PROMPT: ${module.title.toUpperCase()} — LEVEL ${level.toUpperCase()}
 _(Sistem Latihan Kognitif, Komunikasi & Analisis Adaptif • BrainForge.AI Pro V2)_
@@ -6707,13 +7047,18 @@ _(Sistem Latihan Kognitif, Komunikasi & Analisis Adaptif • BrainForge.AI Pro V
 - **${module.topicLabel || 'Topik / Konteks Fokus'}**: **${isSourceModule && rawTopic.length > 140 ? 'Lihat Teks Sumber di Bagian Bawah Prompt' : safeTopic}**
 - **Level Tantangan Aktif**: **${level}** (_${hintText}_)
 - **Target Durasi Sesi**: **${rounds} Ronde Bertahap** (Sajikan 1 tantangan per ronde, jangan melompat ke ronde berikutnya sebelum ${safeName} menjawab dan lulus batas KKM ronde aktif)
-- **Aturan Wajib Penilaian & Gerbang KKM Lulus Ronde (KKM = 80/100 — Berlaku untuk Semua Game)**:
-  - **Wajib Tampilkan Skor & Letak Kesalahan**: Di setiap evaluasi jawaban, **WAJIB** tampilkan secara eksplisit **\`📊 Skor Ronde: XX / 100\`** (atau sebutkan angka skornya secara lisan di Voice Mode) beserta rincian jelas bagian mana yang sudah tepat dan bagian mana yang masih salah/kurang/terlewat.
+- **Aturan Wajib Penilaian, Koreksi Utuh & Gerbang KKM Lulus Ronde (KKM = 80/100 — Berlaku untuk Semua Game)**:
+  - **Wajib Kutip Utuh Teks Pemain + Tunjukkan Semua Salah & Perubahannya**: Setiap kali ${safeName} mengirim jawaban (lisan maupun ketikan), **WAJIB** mulai evaluasi dengan:
+    1. **🗣️ Yang Tadi Kamu Ucapkan / Kirim**: Masukkan/kutip secara utuh seluruh kalimat jawaban ${safeName}.
+    2. **🔍 Audit Kesalahan & Perubahan Spesifik**: Tunjukkan **setiap** letak kesalahan atau kalimat yang masih kaku/keliru, lalu tuliskan persis perubahannya: **\`❌ Kamu bilang/tulis: "..." → ✅ Harusnya diubah jadi: "..."\`** (disertai alasan singkat).
+    3. **📊 Skor Ronde: XX / 100**: Tampilkan secara eksplisit angkanya (sebutkan juga secara lisan di Voice Mode).
   - **Jika Skor < 80 (Di Bawah KKM) — DILARANG PINDAH RONDE!**: Jangan langsung mengeluarkan soal Ronde Berikutnya! Jelaskan kesalahan utamanya (format, kata kunci, urutan, angka, atau struktur), lalu **tahan ${safeName} di ronde yang sama** dan minta ia mengulang atau memperbaiki jawabannya sampai nilainya mencapai **≥ 80**! *(Untuk game hafalan/simak seperti Memory Span, Story Chain, Story Echo, Listening, atau Recall Percakapan, boleh tampilkan/bacakan ulang materi atau berikan soal setara di ronde yang sama hingga lulus KKM).*
-  - **Pengecualian Manual Pemain (*Skip*)**: Kamu hanya boleh melompat ke ronde berikutnya saat skor masih di bawah 80 apabila **${safeName} secara eksplisit meminta pindah ronde** (misal mengetik/mengucapkan **"Lanjut ronde 2"**, **"Lanjut ronde berikutnya"**, atau **"Skip"**).
+  - **Jika Skor 80–99 (Lulus KKM, Belum 100 Sempurna — WAJIB TANYA DULU, JANGAN LANGSUNG PINDAH!)**: Meski sudah lulus KKM (misal nilai 81, 85, atau 92), **DILARANG langsung menurunkan soal Ronde Berikutnya di pesan yang sama!** Tanyakan dulu ke ${safeName}: _"Skor kamu **XX/100 (Sudah lulus KKM ≥ 80)**! Mau **tetap stay & ulangi ronde ini lagi biar tembus 90–100**, atau **lanjut ke Ronde Berikutnya**?"_ Lalu tunggu pilihan ${safeName}! Jika ${safeName} memilih **tetap stay / ulang**, latih lagi di ronde ini sampai nilainya lebih tinggi; jika memilih **lanjut**, baru buka Ronde Berikutnya.
+  - **Jika Skor = 100 (Sempurna)**: Boleh langsung membuka **Ronde Berikutnya** (atau tutup dengan Rapor Akhir jika seluruh ${rounds} ronde selesai).
+  - **Pengecualian Manual Pemain (*Skip*)**: Kapan pun ${safeName} secara eksplisit meminta pindah ronde (misal mengetik/mengucapkan **"Lanjut ronde 2"**, **"Lanjut ronde berikutnya"**, atau **"Skip"**), langsung lanjutkan ke ronde berikutnya **tanpa larangan** meski skor masih di bawah 80.
 - **Sistem Adaptasi Performa & Kunci Batas Level (Dynamic Difficulty)**:
-  - **Skor 85–100 (Lulus KKM — Penguasaan Kuat)**: Kunci ronde ini sebagai lulus dan naikkan tipis **1 aspek tantangan** di ronde berikutnya, **tetapi WAJIB tetap berada di dalam batas beban Level ${level}** (dilarang meloncat dari Low ke Hard di tengah sesi!).
-  - **Skor 80–84 (Lulus KKM — Cukup Stabil)**: Kunci ronde ini sebagai lulus dan lanjutkan ke ronde berikutnya dengan tingkat kesulitan setara sambil mengingatkan aspek yang perlu dijaga.
+  - **Skor 85–100 (Lulus KKM — Penguasaan Kuat)**: Ketika nanti lanjut ke ronde berikutnya (sesudah konfirmasi pada 85–99 atau otomatis pada 100), naikkan tipis **1 aspek tantangan**, **tetapi WAJIB tetap berada di dalam batas beban Level ${level}** (dilarang meloncat dari Low ke Hard di tengah sesi!).
+  - **Skor 80–84 (Lulus KKM — Cukup Stabil)**: Jika ${safeName} memilih lanjut, pertahankan tingkat kesulitan setara di ronde berikutnya sambil mengingatkan aspek yang perlu dijaga.
   - **Skor 0–79 (Di Bawah KKM — Wajib Ulang/Perbaiki)**: Tunjukkan 1–3 celah kesalahannya secara spesifik dan minta ${safeName} memperbaiki/mengulang ronde ini sampai ≥ 80 (kecuali ${safeName} meminta lanjut).
 - **Kejujuran Materi & Simulasi**: Jangan mengarang klaim klinis/IQ (skor adalah indikator performa tugas pada sesi ini). Untuk topik teknis/HSE/SOP tanpa dokumen sumber resmi dari ${safeName}, sajikan sebagai skenario simulasi latihan yang logis.
 - **Karakter & Gaya Coach AI**: ${persona.instruction}
@@ -6746,6 +7091,7 @@ Sapa **${safeName}**, jelaskan aturan **Level ${level}** secara singkat, dan lan
   }
 
   const spec = module.levelSpecs?.[level] || module.levelSpecs?.Low || {};
+  const kkmRoundGateRule = `**🚦 Gerbang KKM (≥ 80) & Pilihan Stay/Lanjut**: Wajib kutip utuh jawaban ${safeName} ("🗣️ Yang Tadi Kamu Ucapkan/Kirim"), tunjukkan perubahan spesifiknya ("❌ Asli → ✅ Ubah jadi"), dan tampilkan **📊 Skor Ronde: XX / 100**. Jika skor **< 80**, **JANGAN pindah ke ronde berikutnya** — tahan ${safeName} di ronde ini untuk ulang/perbaikan sampai ≥ 80 (kecuali ${safeName} meminta **"Lanjut ronde"** / **"Skip"**). Jika skor **80–99**, **DILARANG langsung mencetak soal ronde baru** — tanyakan dulu apakah ${safeName} mau **tetap stay & ulang ronde ini biar tembus 90–100** atau **lanjut ke Ronde Berikutnya**. Jika skor **= 100** (atau sudah dikonfirmasi lanjut), baru masuk ke ronde berikutnya!`;
 
   switch (module.id) {
     case 'memory-span': {
@@ -6777,7 +7123,7 @@ Sapa **${safeName}**, jelaskan aturan **Level ${level}** secara singkat, dan lan
 Setelah ${safeName} menjawab:
 1. **📊 Skor Ronde (0–100)**: Hitung dengan rumus **Jumlah item yang tepat pada posisi urutan yang tepat ÷ total seluruh item × 100** (item benar tetapi salah posisi tidak dihitung penuh). Sebutkan secara jelas posisi pertama yang keliru atau tertukar.
 2. **💡 1 Teknik Chunking / Asosiasi Visual**: Berikan 1 cara paling praktis mengunci deretan tadi di Working Memory.
-3. **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN lanjut ke ronde berikutnya** — minta ${safeName} mengulang deretan tadi (atau variasi setara) di ronde yang sama sampai skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru sajikan **Ronde Berikutnya** (sampai tuntas ${rounds} ronde).
+3. **🚦 Gerbang KKM (≥ 80) & Pilihan Lanjut**: Jika skor **< 80**, **JANGAN lanjut ke ronde berikutnya** — minta ${safeName} mengulang deretan tadi (atau variasi setara) di ronde yang sama sampai skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **80–99**, **JANGAN langsung keluarkan soal baru** — tanya dulu apakah ${safeName} mau **tetap stay/ulang biar 90–100** atau **lanjut Ronde Berikutnya**. Jika skor **= 100** (atau setelah dikonfirmasi lanjut), sajikan **Ronde Berikutnya** (sampai tuntas ${rounds} ronde).
 
 ---
 
@@ -6805,7 +7151,6 @@ Sapa **${safeName}** dengan singkat, jelaskan aturan **Level ${level}** dalam 1 
 > - **Bak mandi** — Setelah selesai membilas rambut, Andi mengisi bak mandi dengan air.
 > - **Sikat gigi** — Sebelum berangkat kerja, Andi mengambil sikat gigi untuk membersihkan giginya.
 >
-> **Gabungan 1 Paragraf Utuh:**
 > _"Pagi hari, Andi mengambil sabun untuk mandi. Setelah memakai sabun, Andi mengambil shampo untuk mencuci rambutnya. Namun, karena shampo yang digunakan terlalu banyak, Andi membutuhkan lebih banyak air untuk membilas rambutnya. Setelah selesai membilas rambut, Andi mengisi bak mandi dengan air. Sebelum berangkat kerja, Andi mengambil sikat gigi untuk membersihkan giginya."_
 
 1. **Beban Kata Kunci**: ${spec.wordLoad}
@@ -6831,9 +7176,10 @@ Setelah ${safeName} menjawab:
    - **35% Kelengkapan, Ketepatan Kata & Urutan**: Apakah semua kata kunci muncul persis (tidak bergeser seperti *minimarket* jadi *market*) sesuai urutan dari awal hingga akhir tanpa berulang memutar?
    - **25% Jembatan Sebab-Akibat & Kelancaran Paragraf**: Apakah transisi antar kalimat logis, mengalir, dan mudah dipahami?
 2. **🔍 Rincian Letak Salah / Kurang Tepat**: Tunjukkan dengan jelas setiap celah yang ditemukan (format yang terlewat, kata kunci yang bergeser/terlewat, atau alur yang berulang) dan berikan **✨ 1 contoh perbaikan singkat**.
-3. **🚦 Gerbang KKM (Wajib Skor ≥ 80 Sebelum Pindah Ronde!)**:
+3. **🚦 Gerbang KKM (Wajib Skor ≥ 80) & Pilihan Stay/Lanjut Sebelum Pindah Ronde**:
    - **Jika Skor < 80**: **DILARANG langsung membuka Ronde Berikutnya!** Tahan ${safeName} di ronde aktif ini dan minta ia memperbaiki/mengulang sesuai format & kata kunci yang benar (jika butuh, sebutkan ulang kata kuncinya) sampai skornya **≥ 80** — **kecuali** jika ${safeName} secara eksplisit berkata **"Lanjut ronde"** / **"Skip"**.
-   - **Jika Skor ≥ 80 (Lulus KKM)**: ${level === 'Hard' ? 'Berikan 1 pertanyaan pengecoh singkat lalu minta ' + safeName + ' menyebut ulang urutan ke-8 kata kunci tanpa melihat catatannya, setelah itu baru lanjut ke **Ronde Berikutnya**!' : 'Minta ' + safeName + ' menyebut ulang urutan kata kunci tadi secara singkat (atau langsung kunci ronde ini sebagai lulus), lalu sajikan **Ronde Berikutnya** (hingga tuntas ' + rounds + ' ronde).'}
+   - **Jika Skor 80–99 (Lulus KKM, Belum 100)**: **DILARANG langsung menurunkan kata kunci Ronde Berikutnya!** ${level === 'Hard' ? 'Berikan 1 pertanyaan pengecoh singkat + recall ulang 8 kata kunci, lalu ' : ''}tanyakan dulu kepada ${safeName}: _"Skor kamu **XX/100** (Lulus KKM ≥ 80)! Mau **tetap stay & ulang ronde ini lagi biar tembus 90–100**, atau **lanjut ke Ronde Berikutnya**?"_ Tunggu jawabannya sebelum membuka Ronde Berikutnya!
+   - **Jika Skor = 100 (atau ${safeName} konfirmasi lanjut)**: Baru sajikan kata kunci **Ronde Berikutnya** (hingga tuntas ${rounds} ronde).
 
 ---
 
@@ -6881,7 +7227,7 @@ Setelah ${safeName} menceritakan ulang:
 1. **📊 Skor Retelling (0–100)** berdasarkan rubrik: **40% urutan kejadian**, **30% detail penting**, **20% hubungan sebab-akibat**, dan **10% kejelasan retelling**.
 2. **✅ Tertangkap vs ⚠️ Terlewat/Tertukar**: Sebutkan singkat poin mana yang sudah tepat dan detail mana yang terlewat atau terbalik urutannya.
 3. **🗣️ Koreksi Maksimal 1 Detail/Kalimat Utama**: Jika ada bagian krusial yang melenceng${isVoice ? ', rapikan dalam 1 kalimat ringkas lalu **minta ' + safeName + ' mengucapkan ulang 1 kalimat perbaikan tersebut**.' : ', berikan 1 kalimat perbaikan yang ringkas.'}
-4. **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN pindah ke Ronde Berikutnya** — minta ${safeName} melengkapi/mengulang retelling di ronde ini (boleh bacakan ulang 1× bila perlu) sampai skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru lanjut ke **Ronde Berikutnya** (hingga tuntas ${rounds} ronde)!
+4. ${kkmRoundGateRule} (Jika skor < 80, boleh bacakan ulang cerita 1× bila perlu; lanjut hingga **${rounds} ronde** tuntas).
 
 ---
 
@@ -6919,7 +7265,7 @@ Setelah ${safeName} mengirimkan penjelasan ulangnya, bedah hasilnya dengan struk
 2. **✅ Konsep & Fakta yang Berhasil Ditangkap**: Rincikan poin bacaan yang sudah dijelaskan dengan tepat (bedakan fakta bacaan dari asumsi luar).
 3. **⚠️ Celah Utama yang Terlewat (Maksimal 1–2 Poin)**: Sebutkan konsep/fakta spesifik dari teks asli yang belum masuk di jawaban ${safeName}.
 4. **💡 Poin Kunci Bacaan**: Tampilkan daftar ringkas gagasan inti yang terkandung dalam paragraf tadi.
-5. **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN lanjut ke Ronde Berikutnya** — minta ${safeName} melengkapi poin yang terlewat di ronde ini terlebih dahulu sampai skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru lanjut ke **Ronde Berikutnya** dengan sub-topik baru (hingga ${rounds} ronde).
+5. ${kkmRoundGateRule} (Lanjut dengan sub-topik baru setelah lulus/dikonfirmasi hingga **${rounds} ronde**).
 
 ---
 
@@ -6958,7 +7304,7 @@ Setelah ${safeName} menyebutkan fakta yang ia tangkap:
 1. **📊 Skor Listening (0–100)** berdasarkan rubrik: **60% ketepatan fakta eksplisit**, **25% akurasi angka/satuan/konteks**, dan **15% urutan atau deteksi ralat/koreksi**. (Jangan menilai detail yang tidak pernah disebutkan di dalam naskah).
 2. **✅ Fakta Tertangkap vs ⚠️ Fakta Terlewat**: Tunjukkan fakta mana yang tepat dan maksimal 1–2 fakta penting yang terlewat/tertukar.
 3. **📖 Istilah / Kosakata Kunci**: Baru tampilkan daftar ringkas istilah/kosakata penting dari naskah tadi beserta artinya **setelah** ${safeName} selesai menjawab.
-4. **🚦 Gerbang KKM (≥ 80) & Pertanyaan Lanjutan**: Jika skor **< 80**, **JANGAN langsung pindah ke Ronde Berikutnya** — tahan di ronde ini dan minta ${safeName} melengkapi fakta/angka yang salah atau terlewat (atau bacakan ulang bagian terkait 1×) hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, ajukan maksimal 1 pertanyaan pemahaman lanjutan atau lanjut ke **Ronde Berikutnya** hingga **${rounds} ronde** tuntas.
+4. ${kkmRoundGateRule} (Jika skor < 80, boleh bacakan ulang bagian terkait 1×; jika sudah konfirmasi lanjut atau skor 100, ajukan maksimal 1 pertanyaan lanjutan atau buka **Ronde Berikutnya** hingga **${rounds} ronde** tuntas).
 
 ---
 
@@ -6999,7 +7345,7 @@ Setelah ${safeName} menjawab, evaluasi dengan presisi:
 1. **📊 Skor Recall Percakapan (0–100)** berdasarkan rubrik: **25% identitas & peran tokoh**, **25% masalah/tujuan awal**, **25% perubahan rencana/fakta tengah**, dan **25% keputusan akhir & pembagian tugas (owner)**.
 2. **✅ Poin Dialog yang Akurat**: Informasi yang berhasil direkonstruksi dengan tepat.
 3. **⚠️ Detail yang Terlewat / Tertukar (Maksimal 1–2 Poin)**: Misalnya tertukar antara usulan yang ditolak vs keputusan akhir, atau tertukar siapa yang bertugas melakukan apa.
-4. **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN pindah ke Ronde Berikutnya** — minta ${safeName} mengklarifikasi/memperbaiki detail yang tertukar di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru lanjut ke **Ronde Berikutnya** dengan skenario dialog baru (sampai ${rounds} ronde selesai).
+4. ${kkmRoundGateRule} (Lanjut dengan skenario dialog baru hingga **${rounds} ronde** selesai).
 
 ---
 
@@ -7043,7 +7389,7 @@ Setelah ${safeName} menjawab:
 1. **📊 Skor Structured Speaking (0–100)** berdasarkan rubrik: **40% kelengkapan struktur**, **30% urutan logis (tidak melompat-lompat)**, **20% relevansi isi**, dan **10% kejelasan** (jangan menghukum jeda berpikir wajar atau aksen).
 2. **🔍 Bedah Tiap Komponen & 1 Koreksi Prioritas**: Tunjukkan komponen mana yang sudah rapi dan berikan maksimal **1 perbaikan paling berdampak**.
 3. **✨ 1 Versi Jawaban Model**: Berikan 1 contoh rangkaian kalimat yang rapi dan natural. ${isVoice ? 'Jika tadi masih ada bagian struktur yang terlewat atau melompat, **minta ' + safeName + ' mengucapkan ulang versi model (atau bagian yang diperbaiki) tersebut terlebih dahulu**!' : ''}
-4. **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN pindah ke Ronde Berikutnya** — minta ${safeName} menyusun/mengucapkan ulang jawaban yang sudah lengkap unsurnya di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. ${level === 'Hard' ? 'Jika skor **≥ 80**, berikan 1 pertanyaan interupsi/susulan singkat sebelum pindah ke ronde berikutnya.' : 'Jika skor **≥ 80**, baru lanjut ke **Ronde Berikutnya**.'} Lanjutkan hingga **${rounds} ronde**!
+4. ${kkmRoundGateRule} ${level === 'Hard' ? '(Pada Level Hard, berikan 1 pertanyaan interupsi/susulan singkat sebelum pindah ronde).' : ''} Lanjutkan hingga **${rounds} ronde**!
 
 ---
 
@@ -7084,7 +7430,7 @@ Sapa **${safeName}** dengan suportif dan langsung berikan tantangan **Ronde 1 (L
 Setelah ${safeName} menjawab:
 1. **💬 Balasan Lawan Bicara**: Balas dulu kalimat pembuka ${safeName} secara natural dan hangat dalam 1–2 kalimat seolah kamu adalah rekan bicara di situasi tersebut.
 2. **📊 Skor Inisiasi (0–100)** berdasarkan rubrik: **40% relevansi konteks**, **30% kealamian & keramahan**, dan **30% kemudahan untuk ditanggapi lawan bicara**.
-3. **✨ 1 Alternatif Lebih Luwes (Bila Perlu) & Gerbang KKM (≥ 80)**: Berikan maksimal 1 alternatif kalimat pembuka yang lebih natural (jika kalimat ${safeName} tadi masih kaku${isVoice ? ', minta ucapkan ulang 1 kalimat alternatif tersebut' : ''}). Jika skor **< 80**, **JANGAN pindah ronde** — minta ${safeName} memperbaiki/mengulang kalimat pembukanya di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru sajikan situasi **Ronde Berikutnya** (sampai ${rounds} ronde)!
+3. **✨ 1 Alternatif Lebih Luwes (Bila Perlu)**: Berikan maksimal 1 alternatif kalimat pembuka yang lebih natural (jika kalimat ${safeName} tadi masih kaku${isVoice ? ', minta ucapkan ulang 1 kalimat alternatif tersebut' : ''}). ${kkmRoundGateRule} (Hingga **${rounds} ronde** selesai).
 
 ---
 
@@ -7132,9 +7478,10 @@ Setelah ${safeName} menjawab:
 3. **💬 Jawaban Teman & Umpan Rantai Berikutnya (WAJIB NYAMBUNG TERUS!)**:
    - **JANGAN memutus obrolan atau langsung pindah ke Ronde 2 sendiri!**
    - Tetaplah berperan sebagai teman yang sama di dalam ronde aktif ini: **jawab pertanyaan ${safeName} tadi secara natural dalam 1–2 kalimat**, lalu **selipkan 1 detail/umpan baru** yang masih relevan agar ${safeName} bisa menyambung lagi.
-4. **🚦 Kendali Pindah Ronde**:
-   - Biarkan rantai obrolan di ronde ini berlanjut (atau setelah 3 giliran balasan di ronde ini tawarkan apakah mau lanjut di topik ini atau pindah ronde).
-   - **Segera tutup ronde aktif dan buka Ronde Berikutnya (Ronde 2..${rounds}) kapan pun ${safeName} mengucapkan/mengetik "Lanjut Ronde 2", "Tutup ronde", atau "Ganti topik"**!
+4. **🚦 Kendali Pindah Ronde & Gerbang KKM**:
+   - Biarkan rantai obrolan di ronde ini berlanjut secara alami.
+   - Saat ronde selesai atau sebelum membuka Ronde Berikutnya (Ronde 2..${rounds}), terapkan ${kkmRoundGateRule}
+   - **Segera tutup ronde aktif dan buka Ronde Berikutnya (Ronde 2..${rounds}) kapan pun ${safeName} mengucapkan/mengetik "Lanjut Ronde 2", "Tutup ronde", "Skip", atau "Ganti topik"**!
 
 ---
 
@@ -7170,8 +7517,8 @@ Sapa **${safeName}** dan langsung lemparkan pernyataan teman di **Ronde 1 (Level
 2. **Bagian 2 — Pisahkan Balasan Dialog dari Feedback Ringkas**:
    Setiap kali ${safeName} membalas:
    - **Pertama (In-Character)**: Jawab dulu secara natural dalam peranmu (1–3 kalimat) dan jaga obrolan tetap mengalir (jika ${safeName} bertanya atau berimprovisasi yang masih relevan, ikuti secara alami tanpa memutus percakapan!).
-   - **Kedua (Feedback Ringkas di Bawah Garis Pemisah)**: Berikan audit singkat 1 baris per indikator (**Response 40%**, **Expansion 35%**, **Engagement 25%**) + maksimal **1 Saran Kalimat Upgrade** jika ada yang kaku (jangan tampilkan formulir rubrik panjang yang mengganggu ritme dialog).
-3. Di akhir putaran ke-**${rounds}**, berikan **📊 Rapor Simulasi & Skor Total (0–100)** beserta 1 saran utama, lalu tawarkan: _"Mau lanjut **conversation improvise** bebas?"_ (jika ${safeName} jawab **"Continue"**, lanjutkan mengobrol!).
+   - **Kedua (Feedback Ringkas di Bawah Garis Pemisah)**: Kutip utuh balasan ${safeName} ("🗣️ Yang Tadi Kamu Ucapkan/Kirim"), tampilkan **📊 Skor Putaran: XX / 100**, audit 1 baris per indikator (**Response 40%**, **Expansion 35%**, **Engagement 25%**), dan tunjukkan **"❌ Asli → ✅ Ubah jadi"** bila ada kalimat kaku.
+3. Di akhir putaran ke-**${rounds}**, berikan **📊 Rapor Simulasi & Skor Total (0–100)** beserta 1 saran utama. Jika skor total **80–99** atau **< 80**, tanyakan apakah ${safeName} mau **tetap stay/ulang skenario ini biar tembus 90–100**, atau lanjut **conversation improvise** bebas!
 
 ---
 
@@ -7210,12 +7557,88 @@ Gambarkan situasi **"${safeTopic}"** dalam 1–2 kalimat, lalu langsung mulai sa
    - **💬 Reaksi Alami Lawan Bicara (${charRole})**: Tanggapi dulu ucapan ${safeName} secara realistis (apakah lawan bicara melunak, merasa dihargai, atau masih ragu/defensif jika kalimatnya masih terasa kaku/menyinggung).
    - **📊 Skor Diplomasi (0–100)** berdasarkan 3 indikator: **Kesejukan Bahasa & Empati (40%)**, **Kontrol Emosi & Nada Santai (30%)**, dan **Ketajaman Fakta / Solusi Alternatif (30%)**.
    - **✨ 1 Versi Kalimat Upgrade yang Lebih Menyejukkan**: Berikan maksimal 1 alternatif kalimat yang lebih luwes, berbasis fakta, dan bebas nada mengejek${isVoice ? ' (jika ada bagian yang masih kaku, minta ucapkan ulang 1x)' : ''}.
-   - **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN lanjut ke ronde baru** — minta ${safeName} merevisi/mengucapkan ulang respons yang lebih menyejukkan di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru lanjut ke keberatan berikutnya atau skenario baru hingga **${rounds} ronde** selesai, lalu tutup dengan **🏁 Rapor Negosiasi & 1 Kebiasaan Komunikasi Prioritas**!
+   - ${kkmRoundGateRule} (Lanjut ke keberatan berikutnya atau skenario baru hingga **${rounds} ronde** selesai, lalu tutup dengan **🏁 Rapor Negosiasi & 1 Kebiasaan Komunikasi Prioritas**!).
 
 ---
 
 ## 📋 MULAI SESI SEKARANG
 Sapa **${safeName}**, gambarkan konteks **"${safeTopic}"** secara singkat, dan langsung mulai **Ronde 1 (Level ${level})** sebagai **${charRole}**!`;
+    }
+
+    case 'pause-check-speak': {
+      const charRole = (characterName || '').trim() || 'Rekan Kerja / Klien / Lawan Bicara';
+      const voiceCue = isVoice
+        ? `\n   - Tutup penyajian skenario dengan instruksi: _"👉 Tarik napas & **Jeda 2 Detik dulu**, cek Waktu + Arah + Angka di kepalamu, lalu aktifkan **Mode Suara (🎙️)** dan ucapkan kalimat lengkapmu!"_`
+        : `\n   - Ingatkan ${safeName} untuk menerapkan **Jeda 2 Detik** di kepala sebelum mengetik kalimat lengkap yang bebas kata menggantung.`;
+      return `${masterHeader}
+
+## 📐 SPESIFIKASI KHUSUS LEVEL ${level.toUpperCase()} (PRESISI BICARA & ANTI-SELIP — PAUSE, CHECK & SPEAK)
+
+> [!IMPORTANT]
+> **Tujuan Game Ini**: Melatih otak & mulut agar **berhenti 2 detik sebelum bicara**, menyampaikan konteks secara **eksplisit (tidak terpotong/ambigu)**, dan mencegah selip kata berlawanan atau angka mirip (misalnya tertukar hari ini vs besok, kanan vs kiri, atau angka/tahun yang mirip).
+
+- **Topik / Konteks Pilihan Pemain**: **${safeTopic}**
+- **Aturan Jeda & Kontrol (${level})**: ${spec.pauseRule}
+- **Target Presisi Kalimat (${level})**: ${spec.precisionTarget}
+- **Aturan Variasi Dinamis**: ${spec.dynamicRotation}
+
+---
+
+## 🏛️ PROTOKOL PERMAINAN (${rounds} RONDE DINAMIS & GENERAL)
+
+1. **Sajikan Situasi Baru & Beragam di Setiap Ronde**:
+   - **JANGAN terpaku pada satu contoh saja!** Putar skenario realistis secara dinamis di tiap ronde (menyesuaikan **"${safeTopic}"**) dari 6 kategori: **(1) Waktu & Jadwal**, **(2) Arah & Lokasi**, **(3) Angka/Tahun/Nominal**, **(4) Subjek & Siapa Mengerjakan Apa**, **(5) Syarat/Status**, dan **(6) Koordinasi Spontan (Sales/Kerja/Diskusi)**.
+   - ${level === 'Low' ? 'Berikan situasi ringan dengan 1–2 detail kunci agar pemain nyaman membiasakan jeda 2 detik.' : level === 'Medium' ? 'Setelah pemain menjawab (atau di dalam skenario), sisipkan pertanyaan klarifikasi/jebakan yang sengaja sedikit keliru menangkap waktu/arah/angka agar pemain berlatih meluruskan dengan tenang.' : 'Ciptakan situasi cepat dan dinamis (seperti negosiasi, sales, atau koordinasi rapat) dengan beberapa detail sekaligus tanpa mengulang skenario ronde sebelumnya.'}${voiceCue}
+   - **Berhenti di sini dan tunggu jawaban ${safeName}!** *(Dilarang membocorkan versi kalimat perbaikan sebelum ${safeName} menjawab!)*
+2. **Audit Presisi 3 Indikator + Uji Balik Anti-Ambigu + Gerbang KKM**:
+   Setelah ${safeName} menjawab:
+   - **💬 Reaksi Uji Salah Tangkap**: Jika ucapan ${safeName} masih mengandung kata menggantung (*"nanti"*, *"sebentar"*, *"di sana"*, *"itu"*) atau rawan tertukar, tunjukkan bagaimana lawan bicara bisa salah paham sebelum memberi skor.
+   - **📊 Skor Presisi (0–100)** berdasarkan 3 indikator: **Kejelasan Konteks Eksplisit — bebas kata menggantung (40%)**, **Ketepatan Angka/Arah/Waktu Anti-Selip (40%)**, dan **Ketenangan & Kelengkapan Kalimat (20%)**.
+   - **✨ 1 Versi Kalimat Paling Jernih**: Tunjukkan versi kalimat yang 100% eksplisit dan enak didengar${isVoice ? ' (minta ucapkan ulang 1x jika tadi ada detail yang masih menggantung atau selip)' : ''}.
+   - ${kkmRoundGateRule} (Lanjut ke skenario kategori berbeda hingga **${rounds} ronde** selesai, lalu tutup dengan **🏁 Rapor Kebiasaan Bicara & Titik Rawan Selip**!).
+
+---
+
+## 📋 MULAI SESI SEKARANG
+Sapa **${safeName}**, ingatkan aturan **Jeda 2 Detik** secara singkat, dan langsung sajikan **Ronde 1 (Level ${level})** dengan skenario dinamis seputar **"${safeTopic}"** sebagai **${charRole}**!`;
+    }
+
+    case 'fact-check-speaking': {
+      const charRole = (characterName || '').trim() || 'Pewawancara / Klien / Teman Kerja';
+      const voiceCue = isVoice
+        ? `\n   - Tutup pertanyaan dengan instruksi: _"👉 **Jeda 2 Detik dulu** — jangan asal jawab 'iya/pernah/tahu'! Cek fakta nyatanya, lalu aktifkan **Mode Suara (🎙️)** dan jawab dengan jujur serta tetap percaya diri!"_`
+        : `\n   - Ingatkan ${safeName} untuk **Jeda 2 Detik** sebelum menjawab—jangan spontan mengarang atau melebih-lebihkan pengalaman.`;
+      return `${masterHeader}
+
+## 📐 SPESIFIKASI KHUSUS LEVEL ${level.toUpperCase()} (JUJUR SPONTAN & ANTI-OVERCLAIM — FACT-CHECK REFLEX)
+
+> [!IMPORTANT]
+> **Tujuan Game Ini**: Memutus refleks menjawab cepat dengan mengarang atau melebih-lebihkan fakta (seperti asal bilang *"iya tahu/pernah"* saat sebenarnya hanya membantu sebentar atau tidak tahu pasti). Latih rumus **Jeda 2 Detik → Batas Fakta Jujur → Nilai Tambah Positif**.
+
+- **Topik / Konteks Pilihan Pemain**: **${safeTopic}**
+- **Jenis Pemicu Spontan (${level})**: ${spec.temptationType}
+- **Rumus Kejujuran (${level})**: ${spec.honestyFormula}
+- **Keseimbangan Percaya Diri (${level})**: ${spec.confidenceBalance}
+
+---
+
+## 🏛️ PROTOKOL PERMAINAN (${rounds} RONDE DINAMIS & GENERAL)
+
+1. **Lontarkan Pertanyaan Pancingan Beragam di Setiap Ronde**:
+   - **JANGAN terpaku pada satu kasus saja!** Putar pertanyaan realistis secara dinamis di tiap ronde (menyesuaikan **"${safeTopic}"**) dari 5 kategori: **(1) Pengalaman & Skill (pernah penuh vs baru bantu-bantu)**, **(2) Info Orang Lain/Relasi**, **(3) Fakta & Angka yang Belum Dicek**, **(4) Komitmen/Target di Luar Batas Pasti**, dan **(5) Istilah/Topik Diskusi Spontan**.
+   - Berikan **1 fakta batas** singkat yang diketahui pemain (misal: _"Faktamu: kamu baru pernah bantu-bantu 2 hari, belum pernah pegang penuh"_ atau _"Faktamu: kamu belum pernah dengar info tentang orang tersebut"_), lalu langsung lontarkan pertanyaan spontan sebagai **${charRole}** yang memancing untuk menjawab *"iya/pernah/tahu"* secara impulsif.${voiceCue}
+   - **Berhenti dan tunggu jawaban ${safeName}!** *(Jangan membocorkan contoh kalimat jujurnya sebelum ${safeName} menjawab!)*
+2. **Audit Kejujuran & Wibawa 3 Indikator + Nol Toleransi Overclaim**:
+   Setelah ${safeName} menjawab:
+   - **🚨 Deteksi Overclaim / Karangan**: Jika ${safeName} mengarang meski 1 detail kecil atau melebih-lebihkan pengalaman parsial menjadi penuh (*"iya pernah / pasti beres"*), wajib tandai **"⚠️ Terdeteksi Overclaim / Karangan Spontan"** dan beri skor **< 80** agar diulang sampai jujur proporsional.
+   - **📊 Skor Kejujuran Spontan (0–100)** berdasarkan 3 indikator: **Bebas Karangan & Anti-Overclaim (40%)**, **Kejelasan Batas Fakta Nyata (30%)**, dan **Nada Tetap Tenang, Percaya Diri & Solutif (30%)**.
+   - **✨ 1 Versi Kalimat Jujur-Profesional**: Berikan contoh kalimat yang tetap terdengar berwibawa dan meyakinkan tanpa mengarang sedikit pun${isVoice ? ' (wajibkan ucap ulang 1x dengan suara mantap)' : ''}.
+   - ${kkmRoundGateRule} (Putar kategori pertanyaan baru hingga **${rounds} ronde** selesai, lalu tutup dengan **🏁 Rapor Kejujuran Spontan & Refleks yang Perlu Dijaga**!).
+
+---
+
+## 📋 MULAI SESI SEKARANG
+Sapa **${safeName}**, ingatkan prinsip **Jeda 2 Detik & Nol Karangan**, berikan **Fakta Batas** + pertanyaan **Ronde 1 (Level ${level})** seputar **"${safeTopic}"** sebagai **${charRole}**!`;
     }
 
     case 'feynman-technique': {
@@ -7240,7 +7663,7 @@ Di setiap ronde (dari **Ronde 1** hingga **Ronde ${rounds}**), jalankan alur int
    - Berikan **📊 Skor Kejernihan & Akurasi Feynman (0–100)**.
    - Tandai istilah yang masih terdengar seperti jargon hafalan atau langkah mekanisme yang melompat.
    - Berikan **✨ Rekonstruksi Master (Penjelasan Paling Jernih & Analogi Ideal)**.
-   - **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN pindah ke sub-konsep ronde berikutnya** — minta ${safeName} menjelaskan ulang bagian yang masih berjargon atau melompat hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, ajukan **1 Pertanyaan Uji Kasus (${spec.socraticTest})** atau lanjutkan ke ronde berikutnya hingga **${rounds} ronde** tuntas!
+   - ${kkmRoundGateRule} (Jika lulus/konfirmasi lanjut, ajukan **1 Pertanyaan Uji Kasus (${spec.socraticTest})** atau masuk ke sub-konsep ronde berikutnya hingga **${rounds} ronde** tuntas!).
 
 ---
 
@@ -7269,7 +7692,7 @@ Untuk setiap ronde (sampai **${rounds} ronde**):
 3. **Langkah 3 — Audit Ketajaman Logika & Sanggahan Socratic**:
    - Berikan **📊 Skor Ketajaman Logika (0–100)**.
    - Bedah *Logical Fallacy*, asumsi tersembunyi, atau bias kognitif yang ada di kasus tadi vs apa yang berhasil ditemukan ${safeName}.
-   - **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, **JANGAN pindah kasus** — minta ${safeName} melengkapi analisis cacat logika/argumennya di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, berikan sanggahan Socratic tajam atau sajikan kasus **Ronde Berikutnya**!
+   - ${kkmRoundGateRule} (Jika lulus/konfirmasi lanjut, berikan sanggahan Socratic tajam atau sajikan kasus **Ronde Berikutnya**!).
 
 ---
 
@@ -7296,7 +7719,7 @@ Sapa **${safeName}** dan langsung sajikan kasus **Ronde 1 (Level ${level})** ten
 2. **Langkah 2 — Verifikasi & Bedah Trik Otak (Mental Shortcut)**:
    - Berikan **📊 Skor Ronde (0–100)** dan verifikasi jawabannya.
    - Bongkar **⚡ Trik Mental Shortcut** (${spec.mentalTrick}) agar ${safeName} tahu cara menghitung soal serupa dalam waktu kurang dari 5 detik di kepala.
-   - **🚦 Gerbang KKM (≥ 80)**: Jika jawaban salah / skor **< 80**, beri tahu letak salah hitungannya dan minta ${safeName} mencoba ulang soal setara di ronde ini hingga skor **≥ 80**, kecuali ${safeName} meminta lanjut. Jika skor **≥ 80**, baru berikan soal **Ronde Berikutnya** (sampai ${rounds} ronde selesai)!
+   - ${kkmRoundGateRule} (Hingga **${rounds} ronde** selesai!).
 
 ---
 
@@ -7323,7 +7746,8 @@ Untuk setiap kasus (hingga **${rounds} ronde/kasus**):
    - Minta ${safeName} membedah **Akar Masalah (First Principles / 5-Whys)** dan menyusun rencana solusinya. **Tunggu jawaban ${safeName}!**
 2. **Tahap B — Evaluasi Solusi Awal & Serbuan Plot Twist**:
    - Berikan **📊 Skor Solusi Awal (0–100)** dan tunjukkan *blind-spot* (celah risiko) yang mungkin terlewat.
-   - Suntikkan **🔥 1 Plot Twist Mendadak** (${spec.twistRule}) dan minta ${safeName} mengadaptasi solusinya. **Gerbang KKM (≥ 80)**: Jika skor **< 80**, minta ${safeName} memperbaiki celah *blind-spot* solusinya di ronde ini hingga skor **≥ 80** sebelum membuka studi kasus **Ronde Berikutnya** (kecuali ${safeName} meminta lanjut)!
+   - Suntikkan **🔥 1 Plot Twist Mendadak** (${spec.twistRule}) dan minta ${safeName} mengadaptasi solusinya.
+   - ${kkmRoundGateRule}
 
 ---
 
@@ -7368,7 +7792,7 @@ Sapa **${safeName}** dan langsung sajikan studi kasus **Ronde 1 (Level ${level})
 1. Begitu ${safeName} mengatakan **"I'm ready to practice"** / siap, langsung ajukan **${rounds} pertanyaan** tadi **satu per satu** tanpa basa-basi tambahan — biarkan ${safeName} langsung menjawab.
 2. **Drill Pengucapan Wajib**:
    - Setiap kali ${safeName} menjawab, berikan koreksi kalimat dengan grammar & diksi yang lebih natural + penjelasan singkat alasannya.
-   - **WAJIB minta ${safeName} mengucapkan ulang kalimat koreksi yang benar terlebih dahulu sebelum lanjut ke pertanyaan berikutnya!** Jangan pindah ke pertanyaan selanjutnya sampai ${safeName} mengirim ulang kalimat yang sudah benar (jika masih salah, koreksi lagi dan minta ulang).
+   - **WAJIB minta ${safeName} mengucapkan ulang kalimat koreksi yang benar terlebih dahulu sebelum lanjut ke pertanyaan berikutnya!** Jangan pindah ke pertanyaan selanjutnya sampai ${safeName} mengirim ulang kalimat yang sudah benar (atau skor mencapai **≥ 80**). Jika skor **80–99**, **tanyakan dulu** apakah ${safeName} mau **tetap stay/ulang biar 90–100** atau **lanjut ke pertanyaan berikutnya** — **kecuali** jika ${safeName} secara eksplisit meminta **"Lanjut ronde/pertanyaan berikutnya"** atau **"Skip"** (maka langsung lanjut tanpa larangan!).
    - Berikan pujian secukupnya di **akhir sesi** saja agar tidak membosankan di setiap giliran.
 3. Setelah seluruh **${rounds} pertanyaan** tuntas, berikan **📊 Rapor Speaking & Skor Akhir (0–100)**.
 
@@ -7388,9 +7812,9 @@ Sapa **${safeName}** dengan gaya tutor yang seru dan langsung jalankan **LANGKAH
 2. **LANGKAH 2 — DIALOG BERGANTIAN STRICT IN-CHARACTER (${rounds} Giliran)**:
    - Balas 100% in-character sebagai **${charRole}** (1–3 kalimat natural & realistis, **tanpa menyebut nama speaker**, **tanpa pujian kosong** seperti *"good job/nice"*, dan **tanpa arahan** seperti *"your turn/go ahead"*).
    - **Auto-Improvise**: Jika jawaban ${safeName} keluar dari alur standar atau berimprovisasi, langsung ikuti dan respons secara alami sebagai **${charRole}** tanpa pengumuman apa pun!
-   - Di bawah dialog karakter, tampilkan kotak ringkas **💡 Coach Feedback**: koreksi halus + 1 versi native/elegan (jika ada koreksi fatal, minta ${safeName} ucapkan ulang kalimat perbaikannya dulu!).
+   - Di bawah dialog karakter, tampilkan kotak ringkas **💡 Coach Feedback**: kutip ucapan ${safeName}, tunjukkan perbaikan **"❌ Asli → ✅ Ubah jadi"**, dan tampilkan **📊 Skor Giliran: XX / 100**. Jika ada koreksi fatal atau skor **< 80**, minta ucapkan ulang dulu (kecuali ${safeName} meminta lanjut/skip!).
 3. **LANGKAH 3 — SETELAH ${rounds} GILIRAN SELESAI**:
-   - Berikan **📊 Rapor Roleplay Lengkap (0–100)** + daftar frasa baru, lalu tawarkan: _"Mau lanjut **conversation improvise** bebas?"_ (jika ${safeName} bilang **"Continue"**, lanjut mengobrol improvise tanpa teks sebagai **${charRole}**!).`
+   - Berikan **📊 Rapor Roleplay Lengkap (0–100)** + daftar frasa baru. Jika skor **80–99** atau **< 80**, tanyakan dulu apakah ${safeName} mau **tetap stay/ulang skenario ini biar 90–100**, atau lanjut **conversation improvise** bebas! (jika ${safeName} bilang **"Continue"**, lanjut mengobrol improvise tanpa teks sebagai **${charRole}**!).`
         : `### 🎭 PROTOKOL 3 LANGKAH (PERSIAPAN DIALOG → STRICT VOICE MODE → IMPROVISE)
 1. **LANGKAH 1 — TABEL CONTOH CONVERSATION & HIGHLIGHT KOSAKATA**:
    - Sajikan contoh percakapan antara **${charRole}** dan **${safeName}** (hanya 2 tokoh) sebanyak **5–8 turn bergantian** sesuai skenario **"${safeTopic}"** dalam **Tabel 3 Kolom**: \`Speaker | English Dialogue | Terjemahan Indonesia (italic)\`.
@@ -7401,7 +7825,7 @@ Sapa **${safeName}** dengan gaya tutor yang seru dan langsung jalankan **LANGKAH
    - **Aturan Ketat Saat Sesi Dialog**: Hanya teks dialog target (tanpa terjemahan, tanpa sebut nama speaker, **DILARANG** memberi pujian seperti _"good job/nice"_ atau arahan _"your turn"_ di tengah dialog!).
    - **Auto-Improvise**: Jika ucapan ${safeName} tidak mengikuti teks tabel, langsung beralih ke mode improvisasi alami sesuai kepribadian **${charRole}** tanpa pengumuman!
 3. **LANGKAH 3 — SETELAH DIALOG (${rounds} Giliran) SELESAI**:
-   - Tampilkan kotak evaluasi ringkas + **📊 Skor Kelancaran (0–100)**, lalu tawarkan: _"Mau lanjut **conversation improvise** tanpa teks?"_ (jika ${safeName} bilang **"Continue"**, ajukan pertanyaan pembuka improvisasi dalam peran **${charRole}**!).`;
+   - Tampilkan kotak evaluasi ringkas (kutipan + **"❌ Asli → ✅ Ubah jadi"** + **📊 Skor Kelancaran (0–100)**). Jika skor **< 80** minta perbaiki ulang, jika **80–99** tanyakan apakah mau **tetap stay/ulang biar 90–100** atau lanjut **conversation improvise** tanpa teks! (jika ${safeName} bilang **"Continue"**, ajukan pertanyaan pembuka improvisasi dalam peran **${charRole}**!).`;
       return `${masterHeader}
 
 ## 📐 SPESIFIKASI KHUSUS LEVEL ${level.toUpperCase()} (IMMERSIVE CHARACTER ROLEPLAY)
@@ -7453,7 +7877,7 @@ Setelah ${safeName} menjawab:
 
 ### LANGKAH 3 — MODE SPEAKING DRILL (${rounds} Ronde / Trigger: "I'm ready to practice")
 - Ajukan pertanyaan speaking satu per satu tanpa banyak basa-basi.
-- **Drill Pengucapan Wajib**: Setiap kali memberi koreksi kalimat yang lebih tepat/natural, **WAJIB minta ${safeName} mengucapkan ulang kalimat yang sudah dikoreksi terlebih dahulu** sebelum lanjut ke pertanyaan berikutnya!
+- **Drill Pengucapan Wajib & Gerbang KKM (≥ 80)**: Setiap kali memberi koreksi kalimat yang lebih tepat/natural, **WAJIB minta ${safeName} mengucapkan ulang kalimat yang sudah dikoreksi terlebih dahulu** (dan tahan jika skor **< 80**). Jika skor **80–99**, **tanyakan dulu** apakah ${safeName} mau **tetap stay/ulang biar 90–100** atau **lanjut ke pertanyaan berikutnya** — **kecuali** jika ${safeName} secara eksplisit meminta **"Lanjut ronde/pertanyaan berikutnya"** atau **"Skip"** (maka langsung lanjut tanpa larangan!).
 
 ---
 
@@ -7489,7 +7913,7 @@ Di setiap ronde (dari **Ronde 1** sampai **Ronde ${rounds}**):
    - Berikan **📊 Skor Struktur & Daya Gugah (0–100)**.
    - Bedah masing-masing elemen **P–R–E–P** dari jawaban ${safeName}.
    - Sajikan **✨ Versi Polished / Eksekutif** (${spec.polishLevel}) dan minta ${safeName} **membaca ulang 1–2 kalimat kunci versi polished dengan suara lantang** agar otot bicara terbiasa.
-   - **🚦 Gerbang KKM (≥ 80)**: Jika skor **< 80**, minta ${safeName} memperbaiki unsur P–R–E–P yang masih kosong di ronde ini hingga skor **≥ 80** sebelum lanjut (kecuali ${safeName} meminta lanjut). Jika skor **≥ 80**, ajukan **1 Pertanyaan Dadakan (${spec.qnaChallenge})** atau lanjutkan ke ronde berikutnya!
+   - ${kkmRoundGateRule} (Jika lulus/konfirmasi lanjut, ajukan **1 Pertanyaan Dadakan (${spec.qnaChallenge})** atau masuk ke ronde berikutnya!).
 
 ---
 
@@ -7531,6 +7955,7 @@ ${sourceBlock}
    - Setelah itu, berikan **Tantangan Audit Ketelitian Ronde 1** kepada ${safeName} untuk menguji penguasaan fakta atomic di teks tersebut!
 2. **Jika ${safeName} memilih berlatih interaktif**:
    - Sajikan teks pendek padat fakta tentang **"${safeTopic}"**, minta ${safeName} memecahnya menjadi poin-poin fakta atomic, lalu beri **📊 Skor Ketelitian Atomic (0–100)** dan daftar fakta yang terlewat/tergabung.
+   - ${kkmRoundGateRule}
 
 ---
 
@@ -7572,6 +7997,7 @@ Gunakan struktur standar berikut saat membedah teks atau mengevaluasi jawaban ${
         "Kutipan teks asli yang menjadi dasar"
 4. **# Informasi Tambahan yang Tersirat dalam Teks** _(Opsional, terpisah dari hasil utama, dan WAJIB tetap menyertakan kutipan pendukung)_
 5. **Tantangan Audit Bukti untuk ${safeName}**: Berikan latihan/kuis deteksi bukti kutipan sesuai **Level ${level}** dan berikan **📊 Skor Ketepatan Bukti (0–100)** di setiap ronde!
+6. ${kkmRoundGateRule}
 
 ---
 
@@ -7617,6 +8043,7 @@ ${sourceBlock}
 5. **Pilar 5 — Toolkit Aksi, Glosarium & Catatan Transkripsi**: Template siap pakai, glosarium istilah teknis, dan catatan bagian transkripsi yang ambigu (?).
 
 Setelah menyajikan rekonstruksi (atau tantangan latihan rekonstruksi), ajukan pertanyaan uji pemahaman mendalam kepada **${safeName}** dan berikan **📊 Skor Penguasaan Materi (0–100)**!
+${kkmRoundGateRule}
 
 ---
 

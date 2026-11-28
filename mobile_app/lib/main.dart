@@ -8,8 +8,9 @@ const String kInggriskuFullUrl = 'https://gemini.google.com/share/ac8c037c304e';
 const String kInggriskuShortUrl = 'https://share.gemini.google/ZY0RuOq26UPE';
 const String kChromeMobileUA =
     'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
-const MethodChannel _permChannel =
-    MethodChannel('com.brainforge.brainforge_app/permissions');
+const MethodChannel _permChannel = MethodChannel(
+  'com.brainforge.brainforge_app/permissions',
+);
 
 enum _ActivePage { dashboard, brainforge, inggrisku }
 
@@ -63,12 +64,16 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
   String get _currentInggriskuUrl =>
       _useShortUrl ? kInggriskuShortUrl : kInggriskuFullUrl;
 
-  Future<bool> _ensureAndroidMicPermission({bool showPromptIfDenied = true}) async {
+  Future<bool> _ensureAndroidMicPermission({
+    bool showPromptIfDenied = true,
+  }) async {
     try {
-      final has = await _permChannel.invokeMethod<bool>('hasMicPermission') ?? false;
+      final has =
+          await _permChannel.invokeMethod<bool>('hasMicPermission') ?? false;
       if (has) return true;
       final granted =
-          await _permChannel.invokeMethod<bool>('requestMicPermission') ?? false;
+          await _permChannel.invokeMethod<bool>('requestMicPermission') ??
+          false;
       if (!granted && showPromptIfDenied && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -94,122 +99,189 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
   void initState() {
     super.initState();
 
-    _brainForgeController = WebViewController(
-      onPermissionRequest: (WebViewPermissionRequest request) async {
-        await _ensureAndroidMicPermission();
-        await request.grant();
-      },
-    )
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFFF8FAFC))
-      ..addJavaScriptChannel(
-        'BrainForgeBridge',
-        onMessageReceived: (JavaScriptMessage message) async {
-          try {
-            final data = jsonDecode(message.message) as Map<String, dynamic>;
-            final text = data['text'] as String?;
-            if (text != null && text.isNotEmpty) {
-              await Clipboard.setData(ClipboardData(text: text));
-            }
-            if (data['action'] == 'module_count') {
-              final cnt = (data['count'] as num?)?.toInt();
-              if (cnt != null && cnt > 0 && mounted && cnt != _brainForgeGameCount) {
-                setState(() => _brainForgeGameCount = cnt);
-              }
-              return;
-            }
-            if (data['action'] == 'switch_tab' && data['tab'] == 'inggrisku') {
-              _openInggrisku();
-              return;
-            }
-            if (data['action'] == 'open_url') {
-              final urlStr = data['url'] as String?;
-              if (urlStr != null && urlStr.isNotEmpty) {
-                if (urlStr.contains('gemini.google.com/share/') ||
-                    urlStr.contains('share.gemini.google/')) {
+    _permChannel.setMethodCallHandler((MethodCall call) async {
+      if (call.method == 'ttsState') {
+        final args = call.arguments as Map?;
+        final speaking = args?['speaking'] == true;
+        _brainForgeController.runJavaScript(
+          'window.__onNativeTtsState && window.__onNativeTtsState(${speaking ? 'true' : 'false'});',
+        );
+      }
+    });
+
+    _brainForgeController =
+        WebViewController(
+            onPermissionRequest: (WebViewPermissionRequest request) async {
+              await _ensureAndroidMicPermission();
+              await request.grant();
+            },
+          )
+          ..setJavaScriptMode(JavaScriptMode.unrestricted)
+          ..setBackgroundColor(const Color(0xFFF8FAFC))
+          ..addJavaScriptChannel(
+            'BrainForgeBridge',
+            onMessageReceived: (JavaScriptMessage message) async {
+              try {
+                final data =
+                    jsonDecode(message.message) as Map<String, dynamic>;
+                final text = data['text'] as String?;
+                final action = data['action'] as String?;
+                if (action != 'tts_speak' && text != null && text.isNotEmpty) {
+                  await Clipboard.setData(ClipboardData(text: text));
+                }
+                if (action == 'tts_speak') {
+                  await _permChannel.invokeMethod('speakText', {
+                    'text': text ?? '',
+                    'lang': data['lang'] ?? 'id-ID',
+                    'rate': (data['rate'] as num?)?.toDouble() ?? 1.0,
+                    'pitch': (data['pitch'] as num?)?.toDouble() ?? 1.05,
+                    'queue': data['queue'] == true,
+                  });
+                  return;
+                }
+                if (action == 'tts_stop') {
+                  await _permChannel.invokeMethod('stopSpeak');
+                  return;
+                }
+                if (action == 'stt_start') {
+                  final hasMic = await _ensureAndroidMicPermission();
+                  if (!hasMic) {
+                    await _brainForgeController.runJavaScript(
+                      'window.__onNativeMicError && window.__onNativeMicError("Izin mikrofon ditolak.");',
+                    );
+                    return;
+                  }
+                  try {
+                    final spoken = await _permChannel.invokeMethod<String>(
+                      'startSpeechRec',
+                      {'lang': data['lang'] ?? 'id-ID'},
+                    );
+                    await _brainForgeController.runJavaScript(
+                      'window.__onNativeMicResult && window.__onNativeMicResult(${jsonEncode(spoken ?? '')});',
+                    );
+                  } catch (_) {
+                    await _brainForgeController.runJavaScript(
+                      'window.__onNativeMicError && window.__onNativeMicError("Layanan Speech-to-Text Google belum tersedia di perangkat.");',
+                    );
+                  }
+                  return;
+                }
+                if (data['action'] == 'module_count') {
+                  final cnt = (data['count'] as num?)?.toInt();
+                  if (cnt != null &&
+                      cnt > 0 &&
+                      mounted &&
+                      cnt != _brainForgeGameCount) {
+                    setState(() => _brainForgeGameCount = cnt);
+                  }
+                  return;
+                }
+                if (data['action'] == 'switch_tab' &&
+                    data['tab'] == 'inggrisku') {
                   _openInggrisku();
                   return;
                 }
-                await launchUrl(Uri.parse(urlStr), mode: LaunchMode.externalApplication);
-              }
+                if (data['action'] == 'open_url') {
+                  final urlStr = data['url'] as String?;
+                  if (urlStr != null && urlStr.isNotEmpty) {
+                    if (urlStr.contains('gemini.google.com/share/') ||
+                        urlStr.contains('share.gemini.google/')) {
+                      _openInggrisku();
+                      return;
+                    }
+                    await launchUrl(
+                      Uri.parse(urlStr),
+                      mode: LaunchMode.externalApplication,
+                    );
+                  }
+                }
+              } catch (_) {}
+            },
+          )
+          ..setNavigationDelegate(
+            NavigationDelegate(
+              onPageFinished: (_) async {
+                _brainForgeController.runJavaScript(
+                  "document.body && document.body.classList.add('in-flutter-app'); window.__bfNativeTts = true; window.__bfNativeMic = true;",
+                );
+                try {
+                  final res = await _brainForgeController
+                      .runJavaScriptReturningResult(
+                        "typeof getAllModules === 'function' ? getAllModules().length : (typeof DEFAULT_MODULES !== 'undefined' ? DEFAULT_MODULES.length : 0)",
+                      );
+                  final parsed = int.tryParse(
+                    res.toString().replaceAll('"', '').trim(),
+                  );
+                  if (parsed != null &&
+                      parsed > 0 &&
+                      mounted &&
+                      parsed != _brainForgeGameCount) {
+                    setState(() => _brainForgeGameCount = parsed);
+                  }
+                } catch (_) {}
+              },
+              onNavigationRequest: (NavigationRequest request) async {
+                final url = request.url;
+                if (url.contains('gemini.google.com/share/') ||
+                    url.contains('share.gemini.google/')) {
+                  _openInggrisku();
+                  return NavigationDecision.prevent;
+                }
+                if (url.startsWith('https://gemini.google.com') ||
+                    url.startsWith('https://chatgpt.com')) {
+                  await launchUrl(
+                    Uri.parse(url),
+                    mode: LaunchMode.externalApplication,
+                  );
+                  return NavigationDecision.prevent;
+                }
+                return NavigationDecision.navigate;
+              },
+            ),
+          )
+          ..setOnScrollPositionChange((ScrollPositionChange change) {
+            if (!mounted) return;
+            final nextY = change.y < 0 ? 0.0 : change.y;
+            if ((nextY - _brainForgeScrollY).abs() >= 1.0 &&
+                (nextY <= 72.0 || _brainForgeScrollY <= 72.0)) {
+              setState(() => _brainForgeScrollY = nextY);
             }
-          } catch (_) {}
-        },
-      )
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageFinished: (_) async {
-            _brainForgeController.runJavaScript(
-              "document.body && document.body.classList.add('in-flutter-app');",
-            );
-            try {
-              final res = await _brainForgeController.runJavaScriptReturningResult(
-                "typeof getAllModules === 'function' ? getAllModules().length : (typeof DEFAULT_MODULES !== 'undefined' ? DEFAULT_MODULES.length : 0)",
-              );
-              final parsed = int.tryParse(res.toString().replaceAll('"', '').trim());
-              if (parsed != null && parsed > 0 && mounted && parsed != _brainForgeGameCount) {
-                setState(() => _brainForgeGameCount = parsed);
-              }
-            } catch (_) {}
-          },
-          onNavigationRequest: (NavigationRequest request) async {
-            final url = request.url;
-            if (url.contains('gemini.google.com/share/') ||
-                url.contains('share.gemini.google/')) {
-              _openInggrisku();
-              return NavigationDecision.prevent;
-            }
-            if (url.startsWith('https://gemini.google.com') ||
-                url.startsWith('https://chatgpt.com')) {
-              await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-              return NavigationDecision.prevent;
-            }
-            return NavigationDecision.navigate;
-          },
-        ),
-      )
-      ..setOnScrollPositionChange((ScrollPositionChange change) {
-        if (!mounted) return;
-        final nextY = change.y < 0 ? 0.0 : change.y;
-        if ((nextY - _brainForgeScrollY).abs() >= 1.0 &&
-            (nextY <= 72.0 || _brainForgeScrollY <= 72.0)) {
-          setState(() => _brainForgeScrollY = nextY);
-        }
-      })
-      ..loadFlutterAsset('assets/brainforge.html');
+          })
+          ..loadFlutterAsset('assets/brainforge.html');
 
-    _inggriskuController = WebViewController(
-      onPermissionRequest: (WebViewPermissionRequest request) async {
-        await _ensureAndroidMicPermission();
-        await request.grant();
-      },
-    )
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setUserAgent(kChromeMobileUA)
-      ..setBackgroundColor(const Color(0xFFFFFFFF))
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onProgress: (int progress) {
-            if (mounted) {
-              setState(() => _inggriskuProgress = progress);
-            }
-            if (progress >= 65 && _hideGeminiWrapper) {
-              _injectFullscreenCanvasScript();
-            }
-          },
-          onPageFinished: (String url) {
-            if (mounted) {
-              setState(() => _inggriskuProgress = 100);
-            }
-            if (_hideGeminiWrapper) {
-              _injectFullscreenCanvasScript();
-            }
-          },
-          onNavigationRequest: (NavigationRequest request) {
-            return NavigationDecision.navigate;
-          },
-        ),
-      );
+    _inggriskuController =
+        WebViewController(
+            onPermissionRequest: (WebViewPermissionRequest request) async {
+              await _ensureAndroidMicPermission();
+              await request.grant();
+            },
+          )
+          ..setJavaScriptMode(JavaScriptMode.unrestricted)
+          ..setUserAgent(kChromeMobileUA)
+          ..setBackgroundColor(const Color(0xFFFFFFFF))
+          ..setNavigationDelegate(
+            NavigationDelegate(
+              onProgress: (int progress) {
+                if (mounted) {
+                  setState(() => _inggriskuProgress = progress);
+                }
+                if (progress >= 65 && _hideGeminiWrapper) {
+                  _injectFullscreenCanvasScript();
+                }
+              },
+              onPageFinished: (String url) {
+                if (mounted) {
+                  setState(() => _inggriskuProgress = 100);
+                }
+                if (_hideGeminiWrapper) {
+                  _injectFullscreenCanvasScript();
+                }
+              },
+              onNavigationRequest: (NavigationRequest request) {
+                return NavigationDecision.navigate;
+              },
+            ),
+          );
   }
 
   void _openBrainForge() {
@@ -386,7 +458,8 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
 
   Future<bool> _handleBrainForgeInnerBack() async {
     try {
-      final result = await _brainForgeController.runJavaScriptReturningResult('''
+      final result = await _brainForgeController.runJavaScriptReturningResult(
+        '''
         (function() {
           var customSelect = document.querySelector('.custom-select-panel:not([hidden])');
           if (customSelect) {
@@ -427,7 +500,8 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
           }
           return 'exit';
         })();
-      ''');
+      ''',
+      );
       final str = result.toString().replaceAll('"', '');
       if ((str == 'tab' || str == 'dashboard') && mounted) {
         setState(() => _brainForgeScrollY = 0);
@@ -445,7 +519,9 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
       barrierDismissible: true,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           titlePadding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
           title: Row(
             children: [
@@ -457,7 +533,11 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
               ),
               IconButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
-                icon: const Icon(Icons.close, color: Color(0xFFDC2626), size: 22),
+                icon: const Icon(
+                  Icons.close,
+                  color: Color(0xFFDC2626),
+                  size: 22,
+                ),
                 style: IconButton.styleFrom(
                   backgroundColor: const Color(0xFFFEF2F2),
                   side: const BorderSide(color: Color(0xFFFECACA)),
@@ -475,7 +555,9 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
             OutlinedButton(
               onPressed: () => Navigator.of(ctx).pop(false),
               style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               child: const Text('Batal'),
             ),
@@ -483,7 +565,9 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
               onPressed: () => Navigator.of(ctx).pop(true),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFDC2626),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               child: const Text('Ya, Keluar'),
             ),
@@ -555,7 +639,10 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
             _openInggrisku(forceReload: true);
           },
           onOpenInggriskuExternal: () {
-            launchUrl(Uri.parse(_currentInggriskuUrl), mode: LaunchMode.externalApplication);
+            launchUrl(
+              Uri.parse(_currentInggriskuUrl),
+              mode: LaunchMode.externalApplication,
+            );
           },
         ),
       ),
@@ -576,7 +663,8 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
           if (!context.mounted) return;
           final now = DateTime.now();
           if (_lastInggriskuBackSwipe == null ||
-              now.difference(_lastInggriskuBackSwipe!) > const Duration(seconds: 2)) {
+              now.difference(_lastInggriskuBackSwipe!) >
+                  const Duration(seconds: 2)) {
             _lastInggriskuBackSwipe = now;
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
@@ -634,11 +722,7 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
   Widget _buildMathAllStyleDashboard() {
     return Stack(
       children: [
-        Positioned.fill(
-          child: CustomPaint(
-            painter: _GridPainter(),
-          ),
-        ),
+        Positioned.fill(child: CustomPaint(painter: _GridPainter())),
         Positioned(
           top: 12,
           left: 16,
@@ -662,7 +746,11 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.settings_rounded, size: 18, color: Color(0xFF1565C0)),
+                  Icon(
+                    Icons.settings_rounded,
+                    size: 18,
+                    color: Color(0xFF1565C0),
+                  ),
                   SizedBox(width: 6),
                   Text(
                     'Settings',
@@ -748,9 +836,7 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
     final isHidden = _brainForgeScrollY > 44.0;
     return Stack(
       children: [
-        Positioned.fill(
-          child: WebViewWidget(controller: controller),
-        ),
+        Positioned.fill(child: WebViewWidget(controller: controller)),
         Positioned(
           top: topOffset,
           left: 8,
@@ -800,7 +886,9 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
           clipBehavior: Clip.hardEdge,
           decoration: const BoxDecoration(
             color: Color(0xFFF8FAFC),
-            border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 0.8)),
+            border: Border(
+              bottom: BorderSide(color: Color(0xFFE2E8F0), width: 0.8),
+            ),
           ),
           child: SingleChildScrollView(
             physics: const NeverScrollableScrollPhysics(),
@@ -957,25 +1045,49 @@ class _DualSettingsScreenState extends State<_DualSettingsScreen> {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.person_outline_rounded, color: Color(0xFF1565C0)),
-                  title: const Text('Profil, Bahasa & Gaya Coach', style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Atur nama, target bahasa (ID/EN), & persona AI'),
+                  leading: const Icon(
+                    Icons.person_outline_rounded,
+                    color: Color(0xFF1565C0),
+                  ),
+                  title: const Text(
+                    'Profil, Bahasa & Gaya Coach',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Atur nama, target bahasa (ID/EN), & persona AI',
+                  ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: widget.onOpenBrainForgeProfile,
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.medical_services_outlined, color: Color(0xFF1565C0)),
-                  title: const Text('Diagnostik Bicara & Program 14 Hari', style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Buka panduan kondisi bicara & kurikulum 14 hari'),
+                  leading: const Icon(
+                    Icons.medical_services_outlined,
+                    color: Color(0xFF1565C0),
+                  ),
+                  title: const Text(
+                    'Diagnostik Bicara & Program 14 Hari',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Buka panduan kondisi bicara & kurikulum 14 hari',
+                  ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: widget.onOpenBrainForgeDiagnostic,
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.refresh_rounded, color: Color(0xFF1565C0)),
-                  title: const Text('Muat Ulang BrainForge.AI', style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Segarkan tampilan bundle lokal BrainForge'),
+                  leading: const Icon(
+                    Icons.refresh_rounded,
+                    color: Color(0xFF1565C0),
+                  ),
+                  title: const Text(
+                    'Muat Ulang BrainForge.AI',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Segarkan tampilan bundle lokal BrainForge',
+                  ),
                   onTap: widget.onReloadBrainForge,
                 ),
               ],
@@ -1000,10 +1112,19 @@ class _DualSettingsScreenState extends State<_DualSettingsScreen> {
                 ListTile(
                   leading: Icon(
                     _micGranted ? Icons.mic_rounded : Icons.mic_off_rounded,
-                    color: _micGranted ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+                    color: _micGranted
+                        ? const Color(0xFF16A34A)
+                        : const Color(0xFFDC2626),
                   ),
-                  title: const Text('Izin Mikrofon Android', style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(_micGranted ? 'Aktif — Siap dipakai di WebView' : 'Belum diizinkan — Ketuk tombol untuk mengizinkan'),
+                  title: const Text(
+                    'Izin Mikrofon Android',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    _micGranted
+                        ? 'Aktif — Siap dipakai di WebView'
+                        : 'Belum diizinkan — Ketuk tombol untuk mengizinkan',
+                  ),
                   trailing: _micGranted
                       ? const Icon(Icons.check_circle, color: Color(0xFF16A34A))
                       : FilledButton.tonal(
@@ -1018,23 +1139,39 @@ class _DualSettingsScreenState extends State<_DualSettingsScreen> {
                 ),
                 const Divider(height: 1),
                 const ListTile(
-                  leading: Icon(Icons.verified_user_outlined, color: Color(0xFF283593)),
-                  title: Text('Akun Inggrisku.AI Pribadi', style: TextStyle(fontWeight: FontWeight.w600)),
+                  leading: Icon(
+                    Icons.verified_user_outlined,
+                    color: Color(0xFF283593),
+                  ),
+                  title: Text(
+                    'Akun Inggrisku.AI Pribadi',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   subtitle: Text(
                     'Masuk menggunakan akun Inggrisku.AI milik Anda sendiri langsung di halaman login Inggrisku.AI.',
                   ),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.logout_rounded, color: Color(0xFFDC2626)),
-                  title: const Text('Reset Sesi / Logout Inggrisku.AI', style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Hapus cookie & sesi login di perangkat ini untuk ganti akun'),
+                  leading: const Icon(
+                    Icons.logout_rounded,
+                    color: Color(0xFFDC2626),
+                  ),
+                  title: const Text(
+                    'Reset Sesi / Logout Inggrisku.AI',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Hapus cookie & sesi login di perangkat ini untuk ganti akun',
+                  ),
                   onTap: () async {
                     await widget.onClearInggriskuSession();
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('✅ Sesi login Inggrisku.AI telah direset.'),
+                        content: Text(
+                          '✅ Sesi login Inggrisku.AI telah direset.',
+                        ),
                         duration: Duration(seconds: 2),
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -1043,9 +1180,17 @@ class _DualSettingsScreenState extends State<_DualSettingsScreen> {
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
-                  secondary: const Icon(Icons.fullscreen_rounded, color: Color(0xFF283593)),
-                  title: const Text('Mode Fullscreen (Hapus Banner Gemini)', style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Sembunyikan header Gemini, Report unsafe content & Try Gemini Canvas'),
+                  secondary: const Icon(
+                    Icons.fullscreen_rounded,
+                    color: Color(0xFF283593),
+                  ),
+                  title: const Text(
+                    'Mode Fullscreen (Hapus Banner Gemini)',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Sembunyikan header Gemini, Report unsafe content & Try Gemini Canvas',
+                  ),
                   value: _hideWrapper,
                   onChanged: (val) {
                     setState(() => _hideWrapper = val);
@@ -1054,9 +1199,17 @@ class _DualSettingsScreenState extends State<_DualSettingsScreen> {
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
-                  secondary: const Icon(Icons.link_rounded, color: Color(0xFF283593)),
-                  title: const Text('Gunakan Shortlink Share', style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(_shortUrl ? kInggriskuShortUrl : kInggriskuFullUrl),
+                  secondary: const Icon(
+                    Icons.link_rounded,
+                    color: Color(0xFF283593),
+                  ),
+                  title: const Text(
+                    'Gunakan Shortlink Share',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    _shortUrl ? kInggriskuShortUrl : kInggriskuFullUrl,
+                  ),
                   value: _shortUrl,
                   onChanged: (val) {
                     setState(() => _shortUrl = val);
@@ -1065,15 +1218,29 @@ class _DualSettingsScreenState extends State<_DualSettingsScreen> {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.refresh_rounded, color: Color(0xFF283593)),
-                  title: const Text('Muat Ulang Inggrisku.AI', style: TextStyle(fontWeight: FontWeight.w600)),
+                  leading: const Icon(
+                    Icons.refresh_rounded,
+                    color: Color(0xFF283593),
+                  ),
+                  title: const Text(
+                    'Muat Ulang Inggrisku.AI',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   onTap: widget.onReloadInggrisku,
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.open_in_new_rounded, color: Color(0xFF64748B)),
-                  title: const Text('Buka di Browser Eksternal', style: TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Cadangan jika ingin membuka di Chrome luar aplikasi'),
+                  leading: const Icon(
+                    Icons.open_in_new_rounded,
+                    color: Color(0xFF64748B),
+                  ),
+                  title: const Text(
+                    'Buka di Browser Eksternal',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Cadangan jika ingin membuka di Chrome luar aplikasi',
+                  ),
                   onTap: widget.onOpenInggriskuExternal,
                 ),
               ],
@@ -1174,10 +1341,8 @@ class _AppLaunchCardState extends State<_AppLaunchCard>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _scaleAnimation,
-      builder: (context, child) => Transform.scale(
-        scale: _scaleAnimation.value,
-        child: child,
-      ),
+      builder: (context, child) =>
+          Transform.scale(scale: _scaleAnimation.value, child: child),
       child: GestureDetector(
         onTapDown: (_) => _animController.forward(),
         onTapUp: (_) {

@@ -639,6 +639,107 @@ body:not(.hub-active) #hub-launcher-view {
   border-radius: 10px;
 }
 
+.program-mode-switch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.program-mode-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.program-mode-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.program-mode-pill.active {
+  background: #eef2ff;
+  border-color: #6366f1;
+  color: #4338ca;
+}
+
+.guided-programs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.guided-prog-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: inherit;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.guided-prog-btn:hover {
+  transform: translateY(-1px);
+  border-color: #6366f1;
+  background: #eef2ff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
+}
+
+.guided-prog-btn[data-program='speaking'] {
+  background: linear-gradient(135deg, #eff6ff, #eef2ff);
+  border-color: #c7d2fe;
+}
+
+.gp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.gp-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.gp-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #059669;
+  background: #d1fae5;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.guided-prog-btn small {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+@media (max-width: 560px) {
+  .guided-programs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .btn-full {
   width: 100%;
 }
@@ -2220,4 +2321,105 @@ body:not(.hub-active) #hub-launcher-view {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
+}
+
+/* Web Lab How-To Guide Bar & Active Recall / Story Chain Feedback */
+.weblab-howto-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f0f9ff, #eef2ff);
+  border: 1px solid #bfdbfe;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #1e293b;
+}
+
+.weblab-howto-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.weblab-step-pill {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.ar-feedback {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.ar-score-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.ar-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.ar-badge.good {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.ar-badge.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.ar-miss {
+  color: #b45309;
+  margin: 6px 0;
+  font-weight: 600;
+}
+
+.ar-good {
+  color: #15803d;
+  margin: 6px 0;
+  font-weight: 700;
+}
+
+.ar-sample-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.ar-sample-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.ar-sample-box p {
+  margin-top: 8px;
+  color: #334155;
 }

@@ -134,22 +134,46 @@
         <div class="cc-right">
           <div class="circuit-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="circuit-tag">⚡ PROGRAM LATIHAN TERPADU</span>
+              <span class="circuit-tag">🎯 PAKET LATIHAN TERPADU</span>
               <button type="button" class="btn-secondary btn-sm" id="open-diagnostic-btn" style="font-size:11.5px;padding:5px 10px;">
-                🩺 Diagnostik Bicara &amp; Program 14 Hari
+                🩺 Bingung Pilih? Cek Kondisi Bicara
               </button>
             </div>
-            <h3>Pilih Sirkuit Harianmu</h3>
-            <p>Jalankan sirkuit kognitif 4-tahap atau latihan bicara 15 menit (3×5 menit) sesuai targetmu hari ini.</p>
-            <div class="circuit-steps" id="circuit-steps-preview">
-              <span>🗣️ 15m Bicara: 5m Initiation → 5m Continuation → 5m Simulasi</span>
+            <h3>Mau Latih Apa Hari Ini?</h3>
+            <p>Sekali tekan langsung jalan — otomatis dipandu langkah demi langkah tanpa perlu atur manual.</p>
+            <div class="program-mode-switch" id="program-mode-switch" role="group" aria-label="Cara main paket">
+              <span class="program-mode-label">Cara Main:</span>
+              <button type="button" class="program-mode-pill active" data-play-mode="weblab">🎮 Langsung di Web</button>
+              <button type="button" class="program-mode-pill" data-play-mode="prompt">🚀 Bareng AI (Gemini/GPT)</button>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-              <button type="button" class="btn-gemini" id="start-speaking-circuit-btn" style="padding:10px 12px;font-size:13px;">
-                🗣️ Latihan Bicara 15 Menit
+            <div class="guided-programs-grid" id="guided-programs-grid">
+              <button type="button" class="guided-prog-btn" id="start-speaking-circuit-btn" data-program="speaking">
+                <div class="gp-head">
+                  <span class="gp-title">🗣️ Lancar Ngobrol</span>
+                  <span class="gp-badge">+75 XP</span>
+                </div>
+                <small>Mulai sapaan • Sambung obrolan • Simulasi 2 arah (15 mnt)</small>
               </button>
-              <button type="button" class="btn-secondary" id="start-circuit-btn" style="padding:10px 12px;font-size:13px;">
-                🧠 Brain Circuit (4 Tahap)
+              <button type="button" class="guided-prog-btn" id="start-circuit-btn" data-program="brain">
+                <div class="gp-head">
+                  <span class="gp-title">🧠 Fokus &amp; Ingatan</span>
+                  <span class="gp-badge">+60 XP</span>
+                </div>
+                <small>Ingat pola • Pahami bacaan • Simak audio • Hitung cepat</small>
+              </button>
+              <button type="button" class="guided-prog-btn" data-program="negotiation">
+                <div class="gp-head">
+                  <span class="gp-title">🤝 Negosiasi &amp; Runtut</span>
+                  <span class="gp-badge">+70 XP</span>
+                </div>
+                <small>Bicara terstruktur • Diplomasi halus • Pecahkan kasus</small>
+              </button>
+              <button type="button" class="guided-prog-btn" data-program="english">
+                <div class="gp-head">
+                  <span class="gp-title">🇬🇧 Inggris Aktif</span>
+                  <span class="gp-badge">+75 XP</span>
+                </div>
+                <small>Susun kalimat spontan • Kosakata harian • Ngobrol EN</small>
               </button>
             </div>
           </div>
@@ -212,8 +236,9 @@
         </div>
         <div class="circuit-banner-actions">
           <span class="badge badge-xp" id="circuit-timer-badge" hidden style="font-size:13px;padding:6px 12px;">⏱️ 05:00</span>
-          <button type="button" class="btn-secondary btn-sm" id="next-circuit-btn">Tahap Berikutnya →</button>
-          <button type="button" class="btn-ghost btn-sm" id="exit-circuit-btn">Keluar Sirkuit</button>
+          <button type="button" class="btn-secondary btn-sm" id="circuit-switch-mode-btn">🚀 Coba Bareng AI</button>
+          <button type="button" class="btn-secondary btn-sm" id="next-circuit-btn">Lanjut Tahap Berikutnya →</button>
+          <button type="button" class="btn-ghost btn-sm" id="exit-circuit-btn">✕ Keluar Paket</button>
         </div>
       </div>
 
@@ -401,6 +426,7 @@
 
       <!-- PANEL 2: INTERACTIVE WEB LAB -->
       <div id="weblab-panel" class="workspace-body" hidden>
+        <div id="weblab-howto-bar" class="weblab-howto-bar"></div>
         <!-- LAB A: MEMORY SPAN MATRIX (Visual + Audio ID/EN + Context Words) -->
         <div class="minigame-card" id="lab-memory" hidden>
           <div class="mg-controls">

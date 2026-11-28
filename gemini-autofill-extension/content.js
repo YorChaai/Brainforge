@@ -1,6 +1,12 @@
 (function () {
   const initialHash = window.location.hash || '';
-  const initialPath = window.location.pathname || '';
+  const initialHref = window.location.href || '';
+
+  if (initialHash.indexOf('bf_fullscreen=1') !== -1) {
+    try {
+      sessionStorage.setItem('bf_fullscreen_active', '1');
+    } catch (_) {}
+  }
 
   // Capture optional return URL before Gemini router clears hash
   const retMatch = initialHash.match(/[#&]bf_return=([^&]+)/);
@@ -10,17 +16,52 @@
     } catch (_) {}
   }
 
-  // 1. Inggrisku.AI Fullscreen & Hide Gemini Wrapper (Matches Android WebView Behavior)
-  const isInggriskuFullscreen =
-    initialPath.indexOf('/share/ac8c037c304e') !== -1 ||
-    initialHash.indexOf('bf_fullscreen=1') !== -1;
+  function isInggriskuTarget() {
+    const p = window.location.pathname || '';
+    const h = window.location.hash || '';
+    let ss = '';
+    try {
+      ss = sessionStorage.getItem('bf_fullscreen_active') || '';
+    } catch (_) {}
+    return (
+      p.indexOf('/share/ac8c037c304e') !== -1 ||
+      initialHref.indexOf('ac8c037c304e') !== -1 ||
+      h.indexOf('bf_fullscreen=1') !== -1 ||
+      ss === '1'
+    );
+  }
 
-  if (isInggriskuFullscreen && !window.__bfCanvasHooked) {
+  if (isInggriskuTarget() && !window.__bfCanvasHooked) {
     window.__bfCanvasHooked = true;
     let hideWrapperEnabled = true;
 
+    function findCanvasIframe() {
+      const iframes = document.querySelectorAll('iframe');
+      let best = null;
+      let bestArea = 0;
+      for (let i = 0; i < iframes.length; i++) {
+        const fr = iframes[i];
+        const src = fr.getAttribute('src') || '';
+        const rect = fr.getBoundingClientRect();
+        const area = Math.max(0, rect.width) * Math.max(0, rect.height);
+        const looksLikeCanvas =
+          src.indexOf('scf.usercontent') !== -1 ||
+          src.indexOf('usercontent.goog') !== -1;
+        if (looksLikeCanvas && (area > 10000 || !best)) {
+          return fr;
+        }
+        if (rect.height > 180 && rect.width > 200 && area > bestArea) {
+          best = fr;
+          bestArea = area;
+        }
+      }
+      return best;
+    }
+
     function applyFullscreen() {
       try {
+        if (!isInggriskuTarget()) return;
+
         const styleId = 'bf-fullscreen-canvas-style';
         let st = document.getElementById(styleId);
         if (!hideWrapperEnabled) {
@@ -66,19 +107,7 @@
           (document.head || document.documentElement).appendChild(st);
         }
 
-        const iframes = document.querySelectorAll('iframe');
-        let targetIframe = null;
-        for (let i = 0; i < iframes.length; i++) {
-          const src = iframes[i].getAttribute('src') || '';
-          if (
-            src.indexOf('scf.usercontent') !== -1 ||
-            src.indexOf('usercontent.goog') !== -1 ||
-            iframes[i].clientHeight > 180
-          ) {
-            targetIframe = iframes[i];
-            break;
-          }
-        }
+        const targetIframe = findCanvasIframe();
 
         if (targetIframe) {
           const allowAttr = targetIframe.getAttribute('allow') || '';
@@ -118,6 +147,10 @@
             p.style.setProperty('filter', 'none', 'important');
             p.style.setProperty('contain', 'none', 'important');
             p.style.setProperty('clip-path', 'none', 'important');
+            p.style.setProperty('isolation', 'auto', 'important');
+            p.style.setProperty('will-change', 'auto', 'important');
+            p.style.setProperty('perspective', 'none', 'important');
+            p.style.setProperty('backdrop-filter', 'none', 'important');
             p.style.setProperty('border-radius', '0', 'important');
             p.style.setProperty('overflow', 'visible', 'important');
             p.style.setProperty('background', '#ffffff', 'important');
@@ -129,19 +162,20 @@
           }
         }
 
-        const nodes = document.querySelectorAll('header, footer, a, button, div, span');
+        const nodes = document.querySelectorAll('header, footer, nav, bard-sidenav, a, button, div, span');
         for (let j = 0; j < nodes.length; j++) {
           const el = nodes[j];
           if (el.id === 'bf-inggrisku-bar' || el.closest('#bf-inggrisku-bar')) continue;
-          if (targetIframe && el.contains(targetIframe)) continue;
+          if (targetIframe && (el.contains(targetIframe) || el === targetIframe)) continue;
           const txt = (el.innerText || '').trim();
           if (
             txt === 'Report unsafe content' ||
             txt === 'Try Gemini Canvas' ||
-            txt === 'Gemini'
+            txt === 'Gemini' ||
+            txt === 'Created with Gemini'
           ) {
             const box =
-              el.closest('header, footer, [role="banner"], [role="contentinfo"]') || el;
+              el.closest('header, footer, nav, [role="banner"], [role="contentinfo"]') || el;
             if (!targetIframe || !box.contains(targetIframe)) {
               box.style.setProperty('display', 'none', 'important');
             }
@@ -163,6 +197,9 @@
           homeBtn.style.cssText =
             'padding:5px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#ffffff;color:#1565c0;font:700 12px/1 sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.14);';
           homeBtn.onclick = () => {
+            try {
+              sessionStorage.removeItem('bf_fullscreen_active');
+            } catch (_) {}
             let retUrl = '';
             try {
               retUrl = sessionStorage.getItem('bf_return_url') || '';

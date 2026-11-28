@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brainforge-pwa-v44';
+const CACHE_NAME = 'brainforge-pwa-v52';
 const ASSETS = [
   './',
   './index.html',

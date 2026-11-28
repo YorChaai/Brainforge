@@ -1,8 +1,8 @@
 {
   "app.js": {
-    "mtime": 1795472714.0640166,
-    "seen": 1795472727.7699862,
-    "ast_hash": "92803114645b9e801e60eef241c00d6b",
+    "mtime": 1795491087.7044542,
+    "seen": 1795491131.675056,
+    "ast_hash": "ef0fd5b8524f8705a01782e2590292f7",
     "semantic_hash": ""
   },
   "build_standalone.py": {
@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "gemini-autofill-extension/content.js": {
-    "mtime": 1795472717.8429532,
-    "seen": 1795472727.7699862,
-    "ast_hash": "bf4ed1e7fab9e2e0c47bb3a4562252ad",
+    "mtime": 1795490057.593175,
+    "seen": 1795490091.8201797,
+    "ast_hash": "74a97982d51ee4e5702cf4dc0cb12aed",
     "semantic_hash": ""
   },
   "gemini-autofill-extension/manifest.json": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "prompts.js": {
-    "mtime": 1795472700.9314518,
-    "seen": 1795472727.7699862,
-    "ast_hash": "65ea677ba7eddb9a146ce78e657f241f",
+    "mtime": 1795491129.8640258,
+    "seen": 1795491131.675056,
+    "ast_hash": "ea4013cd0aec76f41777f46705914b17",
     "semantic_hash": ""
   },
   "server.py": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1795472719.84707,
-    "seen": 1795472727.7699862,
-    "ast_hash": "8743bb8fdc906d7d7d14637d5597639c",
+    "mtime": 1795491031.5568368,
+    "seen": 1795491131.675056,
+    "ast_hash": "c6ff55bf2a9cf61350c59d58cfd4750d",
     "semantic_hash": ""
   },
   ".agents/rules/ponytail.md": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "BrainForge_HP_Standalone.html": {
-    "mtime": 1795472726.2819772,
-    "seen": 1795472727.7699862,
-    "ast_hash": "36306053b1da11a96884a28156a67edb",
+    "mtime": 1795491130.070026,
+    "seen": 1795491131.675056,
+    "ast_hash": "18d89b4eaab825ebe6d38e77e99736f6",
     "semantic_hash": ""
   },
   "asset/Promt Formal.md": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1795472004.7693968,
-    "seen": 1795472677.8773293,
-    "ast_hash": "fad43fd52094fcecad4dcf6b5809dd77",
+    "mtime": 1795491026.1335337,
+    "seen": 1795491131.675056,
+    "ast_hash": "d40d88aa66027b02789da4e12c6dd0ea",
     "semantic_hash": ""
   },
   "mobile_app/README.md": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "mobile_app/assets/brainforge.html": {
-    "mtime": 1795472726.2839775,
-    "seen": 1795472727.7699862,
-    "ast_hash": "36306053b1da11a96884a28156a67edb",
+    "mtime": 1795491130.0720265,
+    "seen": 1795491131.675056,
+    "ast_hash": "18d89b4eaab825ebe6d38e77e99736f6",
     "semantic_hash": ""
   },
   "mobile_app/pubspec.yaml": {

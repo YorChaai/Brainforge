@@ -54,12 +54,54 @@ let currentModule = getAllModules()[0];
 let currentLevel = 'Low';
 let currentLang = state.profile.defaultLang || 'bilingual';
 
-// Circuits State (4-Step Brain Circuit & 15-Min Speaking Circuit)
-const BRAIN_CIRCUIT_IDS = ['memory-span', 'active-recall', 'listening-practice', 'mental-agility'];
-const SPEAKING_CIRCUIT_IDS = ['conversation-initiation', 'conversation-continuation', 'speaking-simulation'];
+// Guided Practice Programs State (1-click human-friendly routines)
+const GUIDED_PROGRAMS = {
+  speaking: {
+    label: '🗣️ Lancar Ngobrol',
+    bonusXp: 75,
+    timedSeconds: 300,
+    steps: [
+      { id: 'conversation-initiation', title: 'Buka Sapaan & Obrolan (5 Mnt)' },
+      { id: 'conversation-continuation', title: 'Sambung Topik & Tanya Balik (5 Mnt)' },
+      { id: 'speaking-simulation', title: 'Simulasi Ngobrol 2 Arah (5 Mnt)' },
+    ],
+  },
+  brain: {
+    label: '🧠 Fokus & Ingatan',
+    bonusXp: 60,
+    timedSeconds: 0,
+    steps: [
+      { id: 'memory-span', title: 'Ingat Urutan Pola' },
+      { id: 'active-recall', title: 'Pahami Bacaan & Recall' },
+      { id: 'listening-practice', title: 'Simak Audio Bahasa Inggris' },
+      { id: 'mental-agility', title: 'Hitung Cepat & Logika' },
+    ],
+  },
+  negotiation: {
+    label: '🤝 Negosiasi & Runtut',
+    bonusXp: 70,
+    timedSeconds: 300,
+    steps: [
+      { id: 'structured-speaking', title: 'Susun Kalimat Runtut (5 Mnt)' },
+      { id: 'tactful-negotiation', title: 'Diplomasi & Negosiasi Halus (5 Mnt)' },
+      { id: 'problem-solving', title: 'Pecahkan Masalah Tanpa Panik (5 Mnt)' },
+    ],
+  },
+  english: {
+    label: '🇬🇧 Inggris Aktif',
+    bonusXp: 75,
+    timedSeconds: 300,
+    steps: [
+      { id: 'grammar-speaking', title: 'Susun Kalimat Bahasa Inggris (5 Mnt)' },
+      { id: 'active-vocabulary', title: 'Pakai Kosakata Nyata (5 Mnt)' },
+      { id: 'speaking-simulation', title: 'Praktik Ngobrol Bahasa Inggris (5 Mnt)' },
+    ],
+  },
+};
 let circuitActive = false;
-let circuitMode = 'brain'; // 'brain' | 'speaking'
+let circuitMode = 'brain'; // key in GUIDED_PROGRAMS
 let circuitIndex = 0;
+let programPlayMode = 'weblab'; // 'weblab' | 'prompt'
 let circuitTimerInterval = null;
 let circuitSecondsLeft = 0;
 
@@ -243,6 +285,8 @@ const INTERACTION_BADGE_MAP = {
   'conversation-initiation': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
   'conversation-continuation': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
   'tactful-negotiation': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
+  'pause-check-speak': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
+  'fact-check-speaking': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
   'active-recall': { label: '💬🎙️ Both (Text)', cls: 'mode-both-text' },
   'feynman-technique': { label: '💬🎙️ Both (Text)', cls: 'mode-both-text' },
   'critical-thinking': { label: '💬🎙️ Both (Text)', cls: 'mode-both-text' },
@@ -265,6 +309,8 @@ const STAR_PRIORITY_MAP = {
   'conversation-continuation': 5,
   'speaking-simulation': 5,
   'tactful-negotiation': 5,
+  'pause-check-speak': 5,
+  'fact-check-speaking': 5,
   'grammar-speaking': 4,
   'active-vocabulary': 4,
   'impromptu-speaking': 4,
@@ -530,23 +576,22 @@ function updateCircuitBannerUI() {
     clearInterval(circuitTimerInterval);
     return;
   }
-  const list = circuitMode === 'speaking' ? SPEAKING_CIRCUIT_IDS : BRAIN_CIRCUIT_IDS;
+  const program = GUIDED_PROGRAMS[circuitMode] || GUIDED_PROGRAMS.brain;
+  const list = program.steps;
+  const stepInfo = list[circuitIndex] || { title: currentModule.title };
   circuitBanner.hidden = false;
-  if (circuitMode === 'speaking') {
-    const stepLabels = ['5 Menit Conversation Initiation', '5 Menit Conversation Continuation', '5 Menit Speaking Simulation'];
-    circuitBannerTitle.textContent = `🗣️ Latihan Bicara 15 Menit: Tahap ${circuitIndex + 1}/3 — ${stepLabels[circuitIndex] || currentModule.title}`;
-    circuitBannerSub.textContent =
-      circuitIndex + 1 < list.length
-        ? 'Berlatihlah selama 5 menit (di Web Lab atau AI), lalu klik Tahap Berikutnya.'
-        : 'Tahap terakhir (Simulasi 2 Arah)! Selesaikan untuk klaim Bonus Speaking +75 XP!';
-    if (circuitTimerBadge) circuitTimerBadge.hidden = false;
-  } else {
-    circuitBannerTitle.textContent = `⚡ Daily Brain Circuit: Tahap ${circuitIndex + 1} dari ${list.length} (${currentModule.title})`;
-    circuitBannerSub.textContent =
-      circuitIndex + 1 < list.length
-        ? 'Selesaikan latihan ini (via Prompt AI atau Web Lab) lalu klik Tahap Berikutnya.'
-        : 'Ini tahap terakhir! Selesaikan untuk klaim Bonus Circuit +60 XP!';
-    if (circuitTimerBadge) circuitTimerBadge.hidden = true;
+  circuitBannerTitle.textContent = `${program.label} • Tahap ${circuitIndex + 1}/${list.length}: ${stepInfo.title}`;
+  circuitBannerSub.textContent =
+    circuitIndex + 1 < list.length
+      ? 'Mainkan tahap ini secukupnya, lalu klik Lanjut Tahap Berikutnya.'
+      : `Tahap terakhir! Klik Lanjut untuk klaim bonus +${program.bonusXp} XP!`;
+  if (circuitTimerBadge) {
+    circuitTimerBadge.hidden = !(program.timedSeconds > 0);
+  }
+  const switchBtn = document.getElementById('circuit-switch-mode-btn');
+  if (switchBtn && weblabPanel) {
+    const isWebLabOpen = !weblabPanel.hidden;
+    switchBtn.textContent = isWebLabOpen ? '🚀 Coba Bareng AI' : '🎮 Main di Web Lab';
   }
 }
 
@@ -621,6 +666,10 @@ function setWorkspaceTab(mode) {
   } else {
     promptBuilderPanel.hidden = false;
     weblabPanel.hidden = true;
+  }
+  const switchBtn = document.getElementById('circuit-switch-mode-btn');
+  if (switchBtn) {
+    switchBtn.textContent = mode === 'weblab' ? '🚀 Coba Bareng AI' : '🎮 Main di Web Lab';
   }
 }
 
@@ -729,13 +778,64 @@ function pickMaleVoice(langCode = 'id-ID') {
   return pool[0] || null;
 }
 
-function speakText(text, langCode = 'id-ID', rate = 1.0, pitch = 1.08, gender = 'F') {
+let nativeSpeaking = false;
+let pendingMicTargetEl = null;
+
+function hasNativeFlutterBridge() {
+  return Boolean(window.BrainForgeBridge && typeof window.BrainForgeBridge.postMessage === 'function');
+}
+
+window.__onNativeTtsState = function (isSpeaking) {
+  nativeSpeaking = Boolean(isSpeaking);
+  if (typeof setSpeakingUiState === 'function') {
+    setSpeakingUiState(nativeSpeaking);
+  }
+};
+
+window.__onNativeMicResult = function (transcript) {
+  const txt = String(transcript || '').trim();
+  if (!txt) {
+    showToast('Tidak ada suara yang tertangkap. Coba bicara lebih dekat.');
+    return;
+  }
+  if (pendingMicTargetEl) {
+    pendingMicTargetEl.value = pendingMicTargetEl.value
+      ? `${pendingMicTargetEl.value.trim()} ${txt}`
+      : txt;
+  }
+  showToast('✓ Suara berhasil ditangkap!');
+};
+
+window.__onNativeMicError = function (msg) {
+  showToast(msg || 'Tidak dapat menangkap suara. Pastikan izin mikrofon aktif.');
+};
+
+function speakText(text, langCode = 'id-ID', rate = 1.0, pitch = 1.08, gender = 'F', queue = false) {
+  const cleaned = cleanMarkdownForSpeech(text);
+  if (!cleaned) return;
+  const resolvedPitch = gender === 'M' ? 0.88 : pitch;
+
+  if (hasNativeFlutterBridge()) {
+    nativeSpeaking = true;
+    setSpeakingUiState(true);
+    window.BrainForgeBridge.postMessage(
+      JSON.stringify({
+        action: 'tts_speak',
+        text: cleaned,
+        lang: langCode,
+        rate,
+        pitch: resolvedPitch,
+        queue: Boolean(queue),
+      })
+    );
+    return;
+  }
+
   if (!('speechSynthesis' in window)) {
     showToast('Browser ini belum mendukung Text-to-Speech.');
     return;
   }
-  window.speechSynthesis.cancel();
-  const cleaned = cleanMarkdownForSpeech(text);
+  if (!queue) window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(cleaned);
   utter.lang = langCode;
   const chosenVoice = gender === 'M' ? pickMaleVoice(langCode) : pickFemaleVoice(langCode);
@@ -743,7 +843,7 @@ function speakText(text, langCode = 'id-ID', rate = 1.0, pitch = 1.08, gender = 
     utter.voice = chosenVoice;
   }
   utter.rate = rate;
-  utter.pitch = gender === 'M' ? 0.88 : pitch;
+  utter.pitch = resolvedPitch;
   utter.onstart = () => setSpeakingUiState(true);
   utter.onend = () => setSpeakingUiState(false);
   utter.onerror = () => setSpeakingUiState(false);
@@ -752,6 +852,10 @@ function speakText(text, langCode = 'id-ID', rate = 1.0, pitch = 1.08, gender = 
 }
 
 function stopSpeech() {
+  if (hasNativeFlutterBridge()) {
+    nativeSpeaking = false;
+    window.BrainForgeBridge.postMessage(JSON.stringify({ action: 'tts_stop' }));
+  }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
@@ -759,6 +863,15 @@ function stopSpeech() {
 }
 
 function startMicDictation(targetInputEl, langCode = 'id-ID') {
+  pendingMicTargetEl = targetInputEl;
+  if (hasNativeFlutterBridge()) {
+    showToast('🎙️ Silakan bicara sekarang...');
+    window.BrainForgeBridge.postMessage(
+      JSON.stringify({ action: 'stt_start', lang: langCode })
+    );
+    return;
+  }
+
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) {
     showToast('Fitur Mic Speech-to-Text membutuhkan Chrome / Edge / Brave.');
@@ -791,7 +904,34 @@ const labAudio = document.getElementById('lab-audio');
 const labMath = document.getElementById('lab-math');
 const labSocial = document.getElementById('lab-social');
 
+const WEBLAB_HOWTO_MAP = {
+  memory: ['1. Pilih mode (Visual/Audio/Kata)', '2. Klik Mulai & hafalkan urutan', '3. Ketik ulang sesuai aturan'],
+  'story-chain': ['1. Hafalkan 5 kata berurutan', '2. Tulis 1 kalimat sambung per kata', '3. Rangkai jadi 1 paragraf lalu Cek'],
+  recall: ['1. Klik Mulai Timer Baca', '2. Klik Saya Sudah Selesai Membaca', '3. Tulis ulang inti bacaan dari ingatan'],
+  listening: ['1. Klik Putar Audio', '2. Simak lalu ketik/ucapkan ulang isinya', '3. Klik Evaluasi untuk cek detail yang lolos'],
+  dialogue: ['1. Dengarkan/baca dialog pemantik', '2. Jawab via ketik atau Mic', '3. Lanjutkan tanya-jawab hingga rapor muncul'],
+  math: ['1. Hitung soal/deret di kepala', '2. Ketik jawaban lalu tekan Enter', '3. Pelajari trik cepatnya di bawah soal'],
+  social: ['1. Baca/dengar situasi & panduan singkat', '2. Jawab lewat Mic atau ketik langsung', '3. Klik Evaluasi / Kirim Balasan untuk dapat skor'],
+};
+
+function renderWebLabHowTo(webLabType) {
+  const bar = document.getElementById('weblab-howto-bar');
+  if (!bar) return;
+  const key = WEBLAB_HOWTO_MAP[webLabType] ? webLabType : 'social';
+  const steps = WEBLAB_HOWTO_MAP[key];
+  bar.innerHTML = `
+    <strong>🎮 Cara Main Web Lab (Tanpa Buka AI):</strong>
+    <div class="weblab-howto-steps">
+      ${steps.map((s) => `<span class="weblab-step-pill">${escapeHtml(s)}</span>`).join('')}
+    </div>
+  `;
+}
+
 function initWebLabForModule(webLabType) {
+  clearTimeout(mgRevealTimer);
+  clearTimeout(mmNextTimer);
+  if (mgStartBtn) mgStartBtn.disabled = false;
+
   const isUniversalStudio = !['memory', 'story-chain', 'recall', 'listening', 'dialogue', 'math'].includes(webLabType);
   labMemory.hidden = webLabType !== 'memory';
   if (labStoryChain) labStoryChain.hidden = webLabType !== 'story-chain';
@@ -800,10 +940,14 @@ function initWebLabForModule(webLabType) {
   labMath.hidden = webLabType !== 'math';
   if (labSocial) labSocial.hidden = !isUniversalStudio;
 
+  renderWebLabHowTo(webLabType);
   syncWebLabWithWorkspace();
 }
 
 function syncWebLabWithWorkspace() {
+  clearTimeout(mgRevealTimer);
+  clearTimeout(mmNextTimer);
+  if (mgStartBtn) mgStartBtn.disabled = false;
   const type = currentModule.webLabType || 'social';
   // Sync level from workspace
   mgLevel = currentLevel;
@@ -1062,11 +1206,11 @@ document.getElementById('sc-submit-btn')?.addEventListener('click', () => {
   scScoreEl.textContent = String(scScore);
 
   const xpEarned = roundScore >= 70 ? (scLevel === 'Hard' ? 40 : scLevel === 'Medium' ? 30 : 20) : 10;
-  recordGameSession('Story Chain Memory', currentModule.skill, scLevel, roundScore, xpEarned);
+  recordSession(scLevel, currentLang, `Story Chain: ${scCurrentSet.theme}`, xpEarned, currentModule.skill);
 
   scFeedback.innerHTML = `
     <div class="ar-score-row">
-      <span class="ar-badge ${roundScore >= 75 ? 'good' : 'warn'}">Skor Rantai Cerita: ${roundScore}/100</span>
+      <span class="ar-badge ${roundScore >= 75 ? 'good' : 'warn'}">Skor Rantai Cerita: ${roundScore}/100 (+${xpEarned} XP)</span>
       <span>Kata Kunci: <strong>${matchedWords}/${totalWords}</strong> • Urut: <strong>${inOrderCount}/${totalWords}</strong> • Langkah 1 Terisi: <strong>${filledSteps}/${totalWords}</strong></span>
     </div>
     ${missingWords.length ? `<p class="ar-miss">⚠️ Kata yang belum masuk: <strong>${missingWords.join(', ')}</strong></p>` : '<p class="ar-good">✅ Semua kata kunci berhasil dirangkai lengkap!</p>'}
@@ -1546,27 +1690,18 @@ document.getElementById('au-play-btn').addEventListener('click', () => {
   }
   const rate = auLevel === 'Hard' ? 1.12 : auLevel === 'Medium' ? 1.0 : 0.92;
   if (auCurrentItem.lines) {
-    if (!('speechSynthesis' in window)) {
-      showToast('Browser/perangkat ini belum mendukung Text-to-Speech.');
-      return;
-    }
-    window.speechSynthesis.cancel();
     const langCode = auCurrentItem.lang || 'id-ID';
-    const femaleVoice = pickFemaleVoice(langCode);
-    const maleVoice = pickMaleVoice(langCode);
-
-    auCurrentItem.lines.forEach((line) => {
+    stopSpeech();
+    auCurrentItem.lines.forEach((line, idx) => {
       const isMale = line.gender === 'M';
-      const u = new SpeechSynthesisUtterance(`${line.speaker}: ${line.text}`);
-      u.lang = langCode;
-      if (isMale && maleVoice) {
-        u.voice = maleVoice;
-      } else if (femaleVoice) {
-        u.voice = femaleVoice;
-      }
-      u.rate = rate;
-      u.pitch = isMale ? 0.82 : 1.15;
-      window.speechSynthesis.speak(u);
+      speakText(
+        `${line.speaker}: ${line.text}`,
+        langCode,
+        rate,
+        isMale ? 0.82 : 1.15,
+        isMale ? 'M' : 'F',
+        idx > 0
+      );
     });
   } else if (currentModule.id === 'story-echo-retell') {
     const repeatScript = `${auCurrentItem.script} ... Ulang lagi. ... ${auCurrentItem.script} ... Ulang lagi. ... ${auCurrentItem.script}`;
@@ -1643,7 +1778,10 @@ document.querySelectorAll('#mm-level-pills .chip-btn').forEach((btn) => {
   });
 });
 
+let mmNextTimer = null;
+
 function generateMathQuestion() {
+  clearTimeout(mmNextTimer);
   mmAnswerInput.value = '';
   const variant = Math.floor(Math.random() * 3);
 
@@ -1754,7 +1892,7 @@ function checkMathAnswer() {
       recordSession(mmLevel, currentLang, `Mental Math Combo (${mmStreak}x)`, xp, 'logic');
       showToast(`🔥 Combo ${mmStreak}x! +${xp} XP ditambahkan!`);
     }
-    setTimeout(generateMathQuestion, 1100);
+    mmNextTimer = setTimeout(generateMathQuestion, 2600);
   } else {
     mmStreak = 0;
     mmStreakEl.textContent = 0;
@@ -2033,6 +2171,13 @@ document.getElementById('soc-check-btn')?.addEventListener('click', () => {
   } else if (currentModule.id === 'tactful-negotiation') {
     const hasSoftener = /pak|bu|mas|mbak|maaf|permisi|biasanya|secara|opsi|alternatif|atau|boleh|siap/i.test(fullUserText);
     bonusScore = hasSoftener && (fullUserText.includes('?') || wordCount >= 16) ? 15 : 5;
+  } else if (currentModule.id === 'pause-check-speak') {
+    const hasExplicitMarker = /(besok|hari ini|senin|selasa|rabu|kamis|jumat|sabtu|minggu|pagi|siang|sore|malam|jam\s*\d+|tanggal\s*\d+|kanan|kiri|tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|morning|afternoon|evening|night|right|left|\d{2,4})/i.test(fullUserText);
+    bonusScore = hasExplicitMarker && wordCount >= 10 ? 15 : 5;
+  } else if (currentModule.id === 'fact-check-speaking') {
+    const hasHonestBoundary = /(belum|bukan|kurang yakin|baru bantu|cek dulu|tidak berani|sejujurnya|jujur|setahu saya|takut salah|belum pernah|haven't|only helped|not sure|let me check|to be honest|part-time|verify)/i.test(fullUserText);
+    const hasOverclaim = /(dijamin 100%|pasti beres|sudah ahli|saya sudah lama jadi sales|guaranteed 100%|i'm an expert)/i.test(fullUserText);
+    bonusScore = hasOverclaim && !hasHonestBoundary ? 0 : (hasHonestBoundary && wordCount >= 10 ? 15 : 5);
   } else {
     bonusScore = wordCount >= 15 ? 15 : 5;
   }
@@ -2098,6 +2243,30 @@ document.getElementById('soc-check-btn')?.addEventListener('click', () => {
           <div>1. <strong>Kesejukan Bahasa & Penghargaan Lawan Bicara:</strong> ${hasPoliteReframe && !hasBluntWord ? '✅ Halus, menghargai lawan bicara, dan bebas kata pemicu defensif' : hasBluntWord ? '⚠️ Hindari kata langsung seperti "rusaknya / gak dapet" yang memicu defensif' : '💡 Sisipkan sapaan ramah & fokus pada manfaat/pengalaman pemakai'}</div>
           <div>2. <strong>Kontrol Emosi & Penyampaian Fakta:</strong> ${wordCount >= 12 ? '✅ Nada tenang dan cukup jelas menjabarkan konteks' : '⚠️ Jawab sedikit lebih utuh agar tidak terkesan ketus atau terburu-buru'}</div>
           <div>3. <strong>Opsi Alternatif / Pertanyaan Pengunci:</strong> ${hasAlternativeOrFact || hasQuestion ? '✅ Menawarkan opsi realistis atau pertanyaan pengarah tindak lanjut' : '💡 Selalu tutup dengan alternatif yang masuk akal atau pertanyaan pengarah'}</div>
+        </div>`;
+      }
+
+      case 'pause-check-speak': {
+        const hasTimeOrPlace = /(besok|hari ini|senin|selasa|rabu|kamis|jumat|sabtu|minggu|pagi|siang|sore|malam|jam\s*\d+|tanggal\s*\d+|lobi|gedung|pintu|gudang|tomorrow|today|morning|afternoon|evening|night|lobby|floor|door|gate)/i.test(fullUserText);
+        const hasNumberOrDir = /(kanan|kiri|right|left|\d+)/i.test(fullUserText);
+        const hasVagueOnly = /\bnanti\b/i.test(fullUserText) && !/(besok|hari ini|jam\s*\d+|tanggal\s*\d+|tomorrow|today)/i.test(fullUserText);
+        return `<div style="${boxStyle}">
+          <div><strong>⏸️ Audit 3 Pilar Presisi Bicara & Anti-Selip (${socTurnHistory.length + 1} Putaran):</strong></div>
+          <div>1. <strong>Penanda Waktu & Konteks Eksplisit:</strong> ${hasTimeOrPlace && !hasVagueOnly ? '✅ Menyebut waktu/tempat dengan tegas, tidak menggantung' : hasVagueOnly ? '⚠️ Hindari kata "nanti" sendirian—sebutkan hari & jam pastinya!' : '💡 Sebutkan hari, jam, atau lokasi secara lengkap agar tidak ditafsirkan keliru'}</div>
+          <div>2. <strong>Ketepatan Angka / Arah Anti-Selip:</strong> ${hasNumberOrDir ? '✅ Memuat detail angka/arah secara jelas' : '💡 Pastikan angka, tahun, atau arah kanan/kiri ikut disebut tegas'}</div>
+          <div>3. <strong>Kelengkapan & Ketenangan Kalimat:</strong> ${wordCount >= 10 ? '✅ Kalimat utuh dan cukup terstruktur' : '⚠️ Kalimat terlalu pendek—biasakan jeda 2 detik lalu ucapkan utuh'}</div>
+        </div>`;
+      }
+
+      case 'fact-check-speaking': {
+        const hasBoundary = /(belum|bukan|kurang yakin|baru bantu|cek dulu|tidak berani|jujur|sejujurnya|setahu saya|takut salah|belum pernah|haven't|only helped|not sure|let me check|to be honest|part-time|verify)/i.test(fullUserText);
+        const hasPositiveValue = /(siap|belajar|tanyakan|cek|solusi|estimasi|paham|dasar|bisa|langkah|learn|check|verify|ready)/i.test(fullUserText);
+        const hasOverclaim = /(dijamin 100%|pasti beres|sudah ahli|saya sudah lama jadi sales|guaranteed 100%|i'm an expert)/i.test(fullUserText);
+        return `<div style="${boxStyle}">
+          <div><strong>🧭 Audit 3 Pilar Jujur Spontan & Anti-Overclaim (${socTurnHistory.length + 1} Putaran):</strong></div>
+          <div>1. <strong>Bebas Karangan & Overclaim:</strong> ${!hasOverclaim && hasBoundary ? '✅ Jujur mengakui batas fakta tanpa mengarang atau melebih-lebihkan' : hasOverclaim ? '⚠️ Terdeteksi klaim berlebihan—tahan dorongan menjawab "pasti/ahli" di luar fakta!' : '⚠️ Tegaskan batas fakta nyatanya (mis. "belum penuh / kurang yakin / perlu cek")'}</div>
+          <div>2. <strong>Kejelasan Batas Porsi Pengalaman/Info:</strong> ${hasBoundary ? '✅ Menyampaikan porsi atau kepastian informasi secara proporsional' : '💡 Jelaskan sebatas apa yang benar-benar kamu tahu atau pernah lakukan'}</div>
+          <div>3. <strong>Nada Percaya Diri & Solutif:</strong> ${hasPositiveValue && wordCount >= 10 ? '✅ Tetap tenang, solutif, dan tidak terdengar minder' : '💡 Tambahkan langkah lanjut (mis. "siap belajar / biar saya cek dulu")'}</div>
         </div>`;
       }
 
@@ -2185,7 +2354,22 @@ document.getElementById('soc-check-btn')?.addEventListener('click', () => {
       <strong>✨ Model Jawaban Terbaik / Kunci Analisis (Bisa Kamu Ucapkan Ulang dengan Suara Keras):</strong>
       <p style="margin-top:6px;color:#0f172a;font-weight:600;white-space:pre-line;">${escapeHtml(socCurrentScenario.sampleGood)}</p>
     </div>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;">
+      <button type="button" class="btn-secondary btn-sm" id="soc-retry-btn">🔁 Ulangi Tantangan Ini</button>
+      <button type="button" class="btn-gemini btn-sm" id="soc-next-result-btn">➡️ Tantangan Berikutnya</button>
+    </div>
   `;
+  const checkBtn = document.getElementById('soc-check-btn');
+  if (checkBtn) {
+    checkBtn.textContent = replies.length
+      ? '✓ Evaluasi Ulang Rapor Obrolan'
+      : '✓ Evaluasi & Lihat Model Jawaban Terbaik';
+  }
+  document.getElementById('soc-retry-btn')?.addEventListener('click', loadSocialScenario);
+  document.getElementById('soc-next-result-btn')?.addEventListener('click', () => {
+    socIndex++;
+    loadSocialScenario();
+  });
   recordSession(lvl, currentLang, socCurrentScenario.title, xp, currentModule.skill);
 });
 
@@ -2414,7 +2598,7 @@ document.getElementById('random-topic-btn').addEventListener('click', () => {
 });
 
 document.getElementById('speak-prompt-btn').addEventListener('click', () => {
-  if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+  if (nativeSpeaking || ('speechSynthesis' in window && window.speechSynthesis.speaking)) {
     stopSpeech();
     showToast('⏹ Pembacaan suara dihentikan.');
     return;
@@ -2523,49 +2707,71 @@ document.getElementById('mark-complete-btn').addEventListener('click', () => {
   showToast(`🎉 Sesi selesai! +${earned} XP & skill ${currentModule.skill.toUpperCase()} meningkat!`);
 });
 
-// ==================== CIRCUITS (4-STEP BRAIN CIRCUIT & 15-MIN SPEAKING CIRCUIT) ====================
-document.getElementById('start-circuit-btn').addEventListener('click', () => {
+// ==================== GUIDED PROGRAMS (1-CLICK LATIHAN TERPADU) ====================
+document.querySelectorAll('#program-mode-switch .program-mode-pill').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    programPlayMode = pill.dataset.playMode === 'prompt' ? 'prompt' : 'weblab';
+    document.querySelectorAll('#program-mode-switch .program-mode-pill').forEach((p) => {
+      p.classList.toggle('active', p === pill);
+    });
+  });
+});
+
+function startGuidedProgram(programKey) {
+  const program = GUIDED_PROGRAMS[programKey] || GUIDED_PROGRAMS.brain;
   circuitActive = true;
-  circuitMode = 'brain';
+  circuitMode = programKey;
   circuitIndex = 0;
   lastCircuitStepTs = Date.now();
   clearInterval(circuitTimerInterval);
-  openModule(BRAIN_CIRCUIT_IDS[0]);
-  showToast('🧠 Daily Brain Circuit 4-Tahap dimulai!');
+  if (programKey === 'english' && currentLang === 'id') {
+    currentLang = 'en';
+  }
+  openModule(program.steps[0].id);
+  setWorkspaceTab(programPlayMode);
+  if (program.timedSeconds > 0) {
+    startCircuitCountdown(program.timedSeconds);
+  }
+  showToast(`${program.label} dimulai! Tahap 1/${program.steps.length}: ${program.steps[0].title}`);
+}
+
+document.querySelectorAll('#guided-programs-grid .guided-prog-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.program || 'brain';
+    startGuidedProgram(key);
+  });
 });
 
-document.getElementById('start-speaking-circuit-btn')?.addEventListener('click', () => {
-  circuitActive = true;
-  circuitMode = 'speaking';
-  circuitIndex = 0;
-  lastCircuitStepTs = Date.now();
-  openModule(SPEAKING_CIRCUIT_IDS[0]);
-  startCircuitCountdown(300); // 5 menit per tahap (total 15 menit)
-  showToast('🗣️ Latihan Bicara 15 Menit dimulai! Tahap 1: Conversation Initiation (5 Menit).');
+document.getElementById('circuit-switch-mode-btn')?.addEventListener('click', () => {
+  const isWebLabOpen = weblabPanel && !weblabPanel.hidden;
+  setWorkspaceTab(isWebLabOpen ? 'prompt' : 'weblab');
+  showToast(isWebLabOpen ? '🚀 Pindah ke Prompt AI (Gemini/ChatGPT).' : '🎮 Pindah ke Web Lab Interaktif.');
 });
 
 document.getElementById('next-circuit-btn').addEventListener('click', () => {
   const now = Date.now();
   if (now - lastCircuitStepTs < 5000) {
-    showToast('⏳ Selesaikan latihan pada tahap ini terlebih dahulu sebelum lanjut ke tahap berikutnya!');
+    showToast('⏳ Mainkan tahap ini sebentar dulu sebelum lanjut ke tahap berikutnya!');
     return;
   }
   lastCircuitStepTs = now;
-  const list = circuitMode === 'speaking' ? SPEAKING_CIRCUIT_IDS : BRAIN_CIRCUIT_IDS;
+  const program = GUIDED_PROGRAMS[circuitMode] || GUIDED_PROGRAMS.brain;
+  const list = program.steps;
   const earned = xpForLevel(currentLevel);
   recordSession(
     currentLevel,
     currentLang,
-    `${circuitMode === 'speaking' ? '15m Speaking' : 'Brain Circuit'}: ${currentModule.title}`,
+    `${program.label}: ${currentModule.title}`,
     earned,
     currentModule.skill
   );
   if (circuitIndex + 1 < list.length) {
     circuitIndex++;
-    openModule(list[circuitIndex]);
-    if (circuitMode === 'speaking') startCircuitCountdown(300);
+    openModule(list[circuitIndex].id);
+    setWorkspaceTab(programPlayMode);
+    if (program.timedSeconds > 0) startCircuitCountdown(program.timedSeconds);
   } else {
-    const bonus = circuitMode === 'speaking' ? 75 : 60;
+    const bonus = program.bonusXp;
     circuitActive = false;
     clearInterval(circuitTimerInterval);
     state.xp += bonus;
@@ -2573,7 +2779,7 @@ document.getElementById('next-circuit-btn').addEventListener('click', () => {
     renderHeaderAndStats();
     workspaceView.classList.remove('active');
     dashboardView.classList.add('active');
-    showToast(`👑 Sirkuit Tuntas! Bonus +${bonus} XP berhasil diklaim!`);
+    showToast(`👑 ${program.label} Tuntas! Bonus +${bonus} XP berhasil diklaim!`);
   }
 });
 
