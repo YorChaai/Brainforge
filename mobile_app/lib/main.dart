@@ -63,8 +63,6 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
   bool _inggriskuShowHeader = true;
   bool _nalarShowHeader = true;
   bool _svaraShowHeader = true;
-  double _slimHeaderDragDy = 0;
-  DateTime? _lastSubWebBackSwipe;
 
   // Pengaturan terpisah khusus Inggrisku.AI
   bool _hideGeminiWrapper = true;
@@ -1032,47 +1030,12 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
     );
   }
 
-  // BrainForge.AI: Fullscreen WebView + tombol Back mengambang ikut terscroll bersama header navbar
+  // BrainForge.AI: Fullscreen WebView penuh tanpa tombol Home mengambang (kembali ke Home lewat Back/gesture)
   Widget _buildFloatingBackWebView({
     required WebViewController controller,
     required VoidCallback onBackPressed,
   }) {
-    final topOffset = 8.0 - _brainForgeScrollY.clamp(0.0, 64.0);
-    final isHidden = _brainForgeScrollY > 44.0;
-    return Stack(
-      children: [
-        Positioned.fill(child: WebViewWidget(controller: controller)),
-        Positioned(
-          top: topOffset,
-          left: 8,
-          child: IgnorePointer(
-            ignoring: isHidden,
-            child: Opacity(
-              opacity: (1.0 - (_brainForgeScrollY / 48.0)).clamp(0.0, 1.0),
-              child: Material(
-                color: Colors.white.withValues(alpha: 0.90),
-                shape: const CircleBorder(),
-                elevation: 2,
-                shadowColor: Colors.black26,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: onBackPressed,
-                  child: const SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: Icon(
-                      Icons.home_rounded,
-                      size: 20,
-                      color: Color(0xFF1565C0),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
+    return WebViewWidget(controller: controller);
   }
 
   // Inggrisku.AI, Nalar Framework, & Svara Pustaka: tampilkan WebView penuh tanpa header Home agar hemat ruang

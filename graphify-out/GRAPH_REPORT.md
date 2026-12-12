@@ -1,17 +1,17 @@
 # Graph Report - geminibikingames  (2026-12-12)
 
 ## Corpus Check
-- 51 files · ~426,442 words
+- 51 files · ~426,360 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: .bat 7, (none) 4, .webmanifest 1)
 
 ## Summary
-- 812 nodes · 875 edges · 78 communities (47 shown, 31 thin omitted)
+- 809 nodes · 872 edges · 78 communities (47 shown, 31 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 8 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7d1abe98`
+- Built from commit: `b9368eed`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -106,7 +106,7 @@ Nodes (20): adaptTopicToGameMechanic(), buildAdvancedPrompt(), _buildRawAdvanced
 
 ### Community 2 - "main.dart"
 Cohesion: 0.02
-Nodes (70): _ActivePage, _animController, _brainForgeController, _brainForgeGameCount, _brainForgeScrollY, build, _buildFloatingBackWebView, _buildMathAllStyleDashboard (+62 more)
+Nodes (68): _ActivePage, _animController, _brainForgeController, _brainForgeGameCount, _brainForgeScrollY, build, _buildFloatingBackWebView, _buildMathAllStyleDashboard (+60 more)
 
 ### Community 3 - "server.py"
 Cohesion: 0.11
@@ -285,8 +285,8 @@ Cohesion: 0.67
 Nodes (3): 7. Kemungkinan kamu lebih kuat dalam percakapan berbasis tujuan daripada percakapan sosial, Percakapan berbasis tujuan, Percakapan sosial terbuka
 
 ## Knowledge Gaps
-- **71 isolated node(s):** `_ActivePage`, `kInggriskuFullUrl`, `kInggriskuShortUrl`, `kNalarFrameworkUrl`, `kSvaraPustakaUrl` (+66 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 619 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **69 isolated node(s):** `_ActivePage`, `kInggriskuFullUrl`, `kInggriskuShortUrl`, `kNalarFrameworkUrl`, `kSvaraPustakaUrl` (+64 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 616 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -295,7 +295,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `Daftar Lengkap Master Prompt 26 Games BrainForge.AI Pro` connect `Daftar Lengkap Master Prompt 26 Games BrainForge.AI Pro` to `prompts.js`?**
   _High betweenness centrality (0.008) - this node is a cross-community bridge._
 - **What connects `_ActivePage`, `kInggriskuFullUrl`, `kInggriskuShortUrl` to the rest of the system?**
-  _71 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _69 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0136986301369863 - nodes in this community are weakly interconnected._
 - **Why does `buildAdvancedPrompt()` connect `prompts.js` to `Daftar Lengkap Master Prompt 26 Games BrainForge.AI Pro`, `Daftar Lengkap Master Prompt 26 Games BrainForge.AI Pro`?**
@@ -305,4 +305,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `Daftar Lengkap Master Prompt 26 Games BrainForge.AI Pro` connect `Daftar Lengkap Master Prompt 26 Games BrainForge.AI Pro` to `prompts.js`?**
   _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Should `main.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.023255813953488372 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.024096385542168676 - nodes in this community are weakly interconnected._
