@@ -569,6 +569,11 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
             modal.hidden = true;
             return 'closed';
           }
+          var subMode = document.body.getAttribute('data-bf-subview');
+          if (subMode === 'terpadu' || subMode === 'games') {
+            if (typeof closeBfSubView === 'function') closeBfSubView();
+            return 'closed';
+          }
           var ws = document.getElementById('workspace-view');
           if (ws && ws.classList.contains('active')) {
             var weblab = document.getElementById('weblab-panel');

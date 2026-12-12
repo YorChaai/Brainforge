@@ -84,7 +84,7 @@
         <button class="brand" id="nav-home-btn" type="button" aria-label="Kembali ke Beranda">
           <img src="logo.png" alt="BrainForge.AI" class="brand-logo-img" />
           <span class="brand-text">
-            <strong>BrainForge.AI <span class="pro-badge">PRO</span></strong>
+            <strong>BrainForge.AI</strong>
           </span>
         </button>
       </div>
@@ -123,16 +123,15 @@
   <main class="container">
     <!-- ==================== DASHBOARD VIEW ==================== -->
     <section id="dashboard-view" class="view active">
-      <div class="hero">
-        <p class="greeting" id="hero-greeting">👋 Halo! Siap upgrade kapasitas otak &amp; keluwesan bicara hari ini?</p>
+      <div class="hero bf-home-only">
         <h1>Pusat Latihan Otak, Bicara Terstruktur &amp; Analisis Teks</h1>
         <p class="subtitle">
-          <strong id="hero-games-count">Game unik dalam 5 kategori</strong> berlevel <strong>Low / Medium / Hard</strong> — mainkan semua langsung di <strong>Web Lab Interaktif (Audio Multi-Voice + Mic)</strong> atau luncurkan prompt adaptif ke <strong>Gemini &amp; ChatGPT</strong>.
+          <strong id="hero-games-count">Game unik dalam 5 kategori</strong> (Low / Medium / Hard) — latihan otak, bicara &amp; analisis teks.
         </p>
       </div>
 
-      <!-- Cognitive Command Center (RPG Stats + Circuits + Speaking Diagnostic) -->
-      <section class="command-center">
+      <!-- Cognitive Command Center (Sharp Learner) -->
+      <section class="command-center bf-home-only">
         <div class="cc-left">
           <div class="cc-rank-header">
             <div class="cc-rank-badge" id="cc-rank-icon">🌱</div>
@@ -151,7 +150,24 @@
             <!-- Rendered by app.js -->
           </div>
         </div>
+      </section>
 
+      <!-- 2 Main Navigation Buttons -->
+      <div class="bf-home-nav-row bf-home-only">
+        <button type="button" class="bf-nav-card-btn bf-nav-terpadu" id="open-terpadu-btn">
+          🎯 Latihan Terpadu
+        </button>
+        <button type="button" class="bf-nav-card-btn bf-nav-games" id="open-all-games-btn">
+          🎮 All Games
+        </button>
+      </div>
+
+      <!-- Sub-panel: Paket Latihan Terpadu -->
+      <div id="bf-terpadu-panel" class="bf-subpanel" hidden>
+        <div class="bf-subpanel-header">
+          <button type="button" class="btn-ghost btn-sm" id="back-from-terpadu-btn">← Kembali</button>
+          <strong>🎯 Paket Latihan Terpadu</strong>
+        </div>
         <div class="cc-right">
           <div class="circuit-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -199,8 +215,14 @@
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
+      <!-- Sub-panel: All Games -->
+      <div id="bf-games-panel" class="bf-subpanel" hidden>
+        <div class="bf-subpanel-header">
+          <button type="button" class="btn-ghost btn-sm" id="back-from-games-btn">← Kembali</button>
+          <strong>🎮 All Games</strong>
+        </div>
       <!-- Category Filter & Custom Module Button -->
       <div class="toolbar-row">
         <div class="category-tabs" id="category-tabs">
@@ -231,9 +253,10 @@
       <div class="module-grid" id="module-grid">
         <!-- Rendered by app.js -->
       </div>
+      </div>
 
       <!-- Recent History -->
-      <section class="history-card">
+      <section class="history-card bf-home-only">
         <div class="history-header">
           <div>
             <h2>Riwayat &amp; Log Latihan</h2>

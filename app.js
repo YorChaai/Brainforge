@@ -248,7 +248,7 @@ function renderHeaderAndStats() {
   ccXpProgressText.textContent = rankInfo.text;
   ccXpBar.style.width = `${rankInfo.percent}%`;
 
-  heroGreeting.textContent = `👋 Halo, ${name}! Siap upgrade kapasitas otak & keluwesan bicara hari ini?`;
+  if (heroGreeting) heroGreeting.textContent = '';
 
   // Render 5-Skill Brain Bars
   skillBarsEl.innerHTML = '';
@@ -3287,6 +3287,42 @@ function initCustomSelects() {
 }
 
 // Initialize App
+(function initBfSubViews() {
+  const openTerpaduBtn = document.getElementById('open-terpadu-btn');
+  const openAllGamesBtn = document.getElementById('open-all-games-btn');
+  const backFromTerpaduBtn = document.getElementById('back-from-terpadu-btn');
+  const backFromGamesBtn = document.getElementById('back-from-games-btn');
+  const terpaduPanel = document.getElementById('bf-terpadu-panel');
+  const gamesPanel = document.getElementById('bf-games-panel');
+
+  window.openBfSubView = function (mode) {
+    if (!terpaduPanel || !gamesPanel) return;
+    if (mode === 'terpadu') {
+      document.body.setAttribute('data-bf-subview', 'terpadu');
+      terpaduPanel.hidden = false;
+      gamesPanel.hidden = true;
+    } else if (mode === 'games') {
+      document.body.setAttribute('data-bf-subview', 'games');
+      terpaduPanel.hidden = true;
+      gamesPanel.hidden = false;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  window.closeBfSubView = function () {
+    if (!terpaduPanel || !gamesPanel) return;
+    document.body.removeAttribute('data-bf-subview');
+    terpaduPanel.hidden = true;
+    gamesPanel.hidden = true;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  if (openTerpaduBtn) openTerpaduBtn.addEventListener('click', () => window.openBfSubView('terpadu'));
+  if (openAllGamesBtn) openAllGamesBtn.addEventListener('click', () => window.openBfSubView('games'));
+  if (backFromTerpaduBtn) backFromTerpaduBtn.addEventListener('click', window.closeBfSubView);
+  if (backFromGamesBtn) backFromGamesBtn.addEventListener('click', window.closeBfSubView);
+})();
+
 initCustomSelects();
 renderHeaderAndStats();
 renderDashboard();
