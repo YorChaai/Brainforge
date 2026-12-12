@@ -287,6 +287,8 @@ const INTERACTION_BADGE_MAP = {
   'tactful-negotiation': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
   'pause-check-speak': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
   'fact-check-speaking': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
+  'topic-branching-association': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
+  'micro-storytelling': { label: '🎙️💬 Both (Voice)', cls: 'mode-both-voice' },
   'active-recall': { label: '💬🎙️ Both (Text)', cls: 'mode-both-text' },
   'feynman-technique': { label: '💬🎙️ Both (Text)', cls: 'mode-both-text' },
   'critical-thinking': { label: '💬🎙️ Both (Text)', cls: 'mode-both-text' },
@@ -311,6 +313,8 @@ const STAR_PRIORITY_MAP = {
   'tactful-negotiation': 5,
   'pause-check-speak': 5,
   'fact-check-speaking': 5,
+  'topic-branching-association': 5,
+  'micro-storytelling': 5,
   'grammar-speaking': 4,
   'active-vocabulary': 4,
   'impromptu-speaking': 4,
@@ -385,10 +389,6 @@ function updateDynamicModuleCounts(allMods) {
     if (starLabels[key]) btn.textContent = starLabels[key];
   });
 
-  const brandSmall = document.querySelector('.brand-text small');
-  if (brandSmall) {
-    brandSmall.textContent = `${total} COGNITIVE, SPEAKING & ANALYSIS GAMES`;
-  }
   const heroFirstStrong = document.querySelector('.hero .subtitle strong');
   if (heroFirstStrong) {
     heroFirstStrong.textContent = `${total} game unik dalam 5 kategori`;
@@ -625,7 +625,8 @@ function syncConfigButtons() {
   });
 }
 
-function syncTopicEditorUI() {
+let topicResizeRaf = 0;
+function syncTopicEditorUI(skipResize = false) {
   if (!topicInput) return;
   const len = topicInput.value.length;
   const charEl = document.getElementById('topic-char-count');
@@ -635,8 +636,20 @@ function syncTopicEditorUI() {
     clearBtn.hidden = len === 0;
     clearBtn.classList.toggle('is-active', len > 0);
   }
-  topicInput.style.height = 'auto';
-  topicInput.style.height = `${Math.min(Math.max(topicInput.scrollHeight, 92), 220)}px`;
+  if (!skipResize) {
+    cancelAnimationFrame(topicResizeRaf);
+    topicResizeRaf = requestAnimationFrame(() => {
+      topicInput.style.height = 'auto';
+      topicInput.style.height = `${Math.min(Math.max(topicInput.scrollHeight, 92), 220)}px`;
+    });
+  }
+}
+
+let promptUpdateTimer = null;
+function schedulePromptUpdate() {
+  syncTopicEditorUI(true);
+  clearTimeout(promptUpdateTimer);
+  promptUpdateTimer = setTimeout(updatePrompt, 180);
 }
 
 function updatePrompt() {
@@ -2013,9 +2026,12 @@ function loadSocialScenario() {
     socDialogueLog.hidden = true;
   }
 
-  // Show 60s Pitch Timer button for impromptu-speaking or structured-speaking
+  // Show 60s Pitch Timer button for impromptu-speaking, structured-speaking, or micro-storytelling
   if (socTimerBtn) {
-    const showTimer = currentModule.id === 'impromptu-speaking' || currentModule.id === 'structured-speaking';
+    const showTimer =
+      currentModule.id === 'impromptu-speaking' ||
+      currentModule.id === 'structured-speaking' ||
+      currentModule.id === 'micro-storytelling';
     socTimerBtn.hidden = !showTimer;
     socTimerBtn.textContent = '⏱️ Mulai Timer 60d';
   }
@@ -2167,7 +2183,16 @@ document.getElementById('soc-check-btn')?.addEventListener('click', () => {
   if (currentModule.id === 'evidence-quote-extraction') {
     bonusScore = fullUserText.includes('"') || fullUserText.includes('“') ? 15 : 0;
   } else if (currentModule.id === 'conversation-initiation' || currentModule.id === 'conversation-continuation' || currentModule.id === 'speaking-simulation') {
-    bonusScore = fullUserText.includes('?') || /apa|gimana|bagaimana|siapa|mana|kapan|berapa|what|how|where|when/i.test(fullUserText) ? 15 : 5;
+    const isShortClosing = wordCount <= 4 && /^(oh|iya|oalah|bagus|enak|keren|mantap|wkwk|ok|oke)[.! ]*$/i.test(fullUserText.trim());
+    const hasShareOrOpinion = /saya|aku|gue|menurut|pernah|juga|tapi|kalau/i.test(fullUserText);
+    const hasQ = fullUserText.includes('?') || /apa|gimana|bagaimana|siapa|mana|kapan|berapa|what|how|where|when/i.test(fullUserText);
+    bonusScore = isShortClosing ? 0 : (hasQ && hasShareOrOpinion ? 15 : hasQ || wordCount >= 12 ? 10 : 5);
+  } else if (currentModule.id === 'topic-branching-association') {
+    const hasBranchShare = /(saya|aku|gue|menurut|tapi|cuma|pernah|kayaknya|kalau|biasanya)/i.test(fullUserText);
+    bonusScore = (hasBranchShare && (fullUserText.includes('?') || wordCount >= 14)) ? 15 : 5;
+  } else if (currentModule.id === 'micro-storytelling') {
+    const hasNarrativeMarkers = /(awalnya|kemarin|tadi|minggu|terus|ternyata|akhirnya|eh|lucunya|sempat)/i.test(fullUserText);
+    bonusScore = hasNarrativeMarkers && wordCount >= 18 ? 15 : 5;
   } else if (currentModule.id === 'tactful-negotiation') {
     const hasSoftener = /pak|bu|mas|mbak|maaf|permisi|biasanya|secara|opsi|alternatif|atau|boleh|siap/i.test(fullUserText);
     bonusScore = hasSoftener && (fullUserText.includes('?') || wordCount >= 16) ? 15 : 5;
@@ -2217,22 +2242,49 @@ document.getElementById('soc-check-btn')?.addEventListener('click', () => {
           <div>3. <strong>Kealamian Nada Sapaan:</strong> ${wordCount >= 5 && wordCount <= 45 ? '✅ Panjang kalimat pas & tidak kaku' : '💡 Buat sapaan singkat, ramah, dan langsung ke konteks'}</div>
         </div>`;
 
-      case 'conversation-continuation':
+      case 'conversation-continuation': {
+        const isClosingOnly = wordCount <= 4 && /^(oh|iya|oalah|bagus|enak|keren|mantap|ok|oke)[.! ]*$/i.test(fullUserText.trim());
+        const isInterviewerMode = hasQuestion && !hasSelfDisclosure && wordCount < 16;
         return `<div style="${boxStyle}">
-          <div><strong>🔗 Audit Rumus Continuation (Dengar → Tangkap Kata → Tanggapi → Tanyakan):</strong></div>
-          <div>1. <strong>Tangkap Kata Kunci & Reflective Response:</strong> ${matched.length >= 1 ? `✅ Menangkap kata kunci (<code>${matched.slice(0, 3).join(', ')}</code>)` : '⚠️ Tangkap minimal 1 kata kunci dari ucapan lawan bicara'}</div>
-          <div>2. <strong>Self-Disclosure / Topic Expansion:</strong> ${hasSelfDisclosure ? '✅ Menambahkan sedikit pengalaman/konteks diri' : '💡 Selipkan 1 kalimat pengalamanmu sebelum bertanya balik'}</div>
+          <div><strong>🔗 Audit Rumus Continuation & Anti-Buntu:</strong></div>
+          <div>1. <strong>Tangkap Kata Kunci & Bebas Respons Penutup:</strong> ${isClosingOnly ? '⚠️ Terdeteksi Respons Penutup ("Oh/Enak/Bagus")—tambahkan opini atau pengalamanmu!' : matched.length >= 1 ? `✅ Menangkap kata kunci (<code>${matched.slice(0, 3).join(', ')}</code>)` : '⚠️ Tangkap minimal 1 kata kunci dari ucapan lawan bicara'}</div>
+          <div>2. <strong>Self-Disclosure & Empati (Anti-Interogasi):</strong> ${hasSelfDisclosure ? '✅ Menyisipkan pengalaman/konteks diri sehingga tidak seperti wawancara' : isInterviewerMode ? '⚠️ Hati-hati Mode Pewawancara! Tambahkan 1 kalimat pengalaman/empatimu sebelum bertanya.' : '💡 Selipkan 1 kalimat pengalamanmu atau empati sebelum bertanya balik'}</div>
           <div>3. <strong>Follow-up Question:</strong> ${hasQuestion ? '✅ Mengajukan pertanyaan lanjutan agar obrolan hidup' : '⚠️ Wajib tutup dengan Follow-up Question agar obrolan tidak mati!'}</div>
         </div>`;
+      }
 
       case 'speaking-simulation':
-      case 'roleplay-mastery':
+      case 'roleplay-mastery': {
+        const isFlatReply = wordCount <= 4;
         return `<div style="${boxStyle}">
           <div><strong>🗨️ Audit 3 Indikator Keluwesan Dialog (${socTurnHistory.length + 1} Putaran):</strong></div>
-          <div>1. <strong>Kemampuan Merespons (Response):</strong> ${wordCount >= 8 ? '✅ Jelas & relevan dengan peran/situasi' : '⚠️ Masih terlalu singkat, tambahkan kalimat penjelas'}</div>
-          <div>2. <strong>Pengembangan Obrolan (Expansion):</strong> ${hasSelfDisclosure ? '✅ Menggunakan Self-Disclosure / konteks pengalaman' : '💡 Tambahkan sedikit cerita/kondisimu agar obrolan seimbang'}</div>
+          <div>1. <strong>Kemampuan Merespons & Empati (Response):</strong> ${!isFlatReply && wordCount >= 8 ? '✅ Jelas, tidak sekadar jawaban penutup datar' : '⚠️ Hindari jawaban final terlalu singkat; tanggapi konteks & perasaannya dulu'}</div>
+          <div>2. <strong>Pengembangan & Berbagi Diri (Expansion):</strong> ${hasSelfDisclosure ? '✅ Menggunakan Self-Disclosure / opini pribadi (bukan mode interogasi)' : '💡 Tambahkan sedikit cerita/opini pribadimu agar obrolan seimbang'}</div>
           <div>3. <strong>Daya Tarik & Umpan Balik (Engagement):</strong> ${hasQuestion ? '✅ Mengajukan pertanyaan balik yang memancing lawan bicara' : '⚠️ Jangan lupa lempar pertanyaan balik agar obrolan tidak berhenti!'}</div>
         </div>`;
+      }
+
+      case 'topic-branching-association': {
+        const hasOpinionOrExp = /(saya|aku|gue|menurut|tapi|cuma|pernah|kayaknya|biasanya)/i.test(fullUserText);
+        return `<div style="${boxStyle}">
+          <div><strong>🌿 Audit Asosiasi Spontan & Percabangan Topik (${socTurnHistory.length + 1} Putaran):</strong></div>
+          <div>1. <strong>Asosiasi / Cabang Topik:</strong> ${matched.length >= 2 || wordCount >= 14 ? '✅ Mengembangkan cabang relevan dari topik yang sama' : '⚠️ Sebutkan lebih banyak asosiasi atau kembangkan cabang dari topik ini'}</div>
+          <div>2. <strong>Opini Kecil / Pengalaman / Empati:</strong> ${hasOpinionOrExp ? '✅ Membawa sudut pengalaman atau opini kecil (tidak netral datar)' : '💡 Tambahkan opini kecil ("menurut gue...", "gue pernah...") agar hidup'}</div>
+          <div>3. <strong>Pertanyaan Pengembang (Anti-Interogasi):</strong> ${hasQuestion ? '✅ Menutup dengan pertanyaan ringan yang nyambung' : '💡 Lempar 1 pertanyaan ringan dari cabang yang kamu pilih'}</div>
+        </div>`;
+      }
+
+      case 'micro-storytelling': {
+        const hasContext = /(kemarin|tadi|pagi|siang|minggu|awalnya|niat|berangkat|pas)/i.test(fullUserText);
+        const hasTwistOrEvent = /(ternyata|terus|sempat|eh|malah|tutup|habis|hujan|ketemu)/i.test(fullUserText);
+        const hasReaction = /(lucu|seru|kaget|kesal|lumayan|ragu|cocok|enak|capek|senang)/i.test(fullUserText);
+        return `<div style="${boxStyle}">
+          <div><strong>📖 Audit 4 Langkah Micro-Storytelling (Konteks → Kejadian → Reaksi → Penutup):</strong></div>
+          <div>1. <strong>Konteks Awal:</strong> ${hasContext ? '✅ Ada latar waktu/situasi pembuka' : '💡 Buka dengan kapan/di mana atau niat awalnya'}</div>
+          <div>2. <strong>Kejadian / Detail Menarik:</strong> ${hasTwistOrEvent || wordCount >= 16 ? '✅ Memuat alur kejadian (bukan sekadar kalimat informatif 1 baris)' : '⚠️ Ceritakan apa yang terjadi di tengah perjalanan/kejadian'}</div>
+          <div>3. <strong>Reaksi & Pengait Penutup (Hook):</strong> ${hasReaction || hasQuestion || wordCount >= 22 ? '✅ Memuat reaksi pribadi atau penutup yang mengundang respons' : '💡 Tutup dengan perasaanmu atau pertanyaan ringan ke teman'}</div>
+        </div>`;
+      }
 
       case 'tactful-negotiation': {
         const hasPoliteReframe = /pak|bu|mas|mbak|biasanya|rata-rata|masa pakai|ringkes|ringkas|inti|permisi|terima kasih|baik/i.test(fullUserText);
@@ -2447,8 +2499,8 @@ document.querySelectorAll('#lang-selector .chip-btn').forEach((btn) => {
 personaSelect.addEventListener('change', updatePrompt);
 roundsSelect.addEventListener('change', updatePrompt);
 interactionSelect.addEventListener('change', updatePrompt);
-characterInput.addEventListener('input', updatePrompt);
-topicInput.addEventListener('input', updatePrompt);
+characterInput.addEventListener('input', schedulePromptUpdate);
+topicInput.addEventListener('input', schedulePromptUpdate);
 
 // === CURATED CATEGORY & SUBCATEGORY TOPIC BROWSER (ID & EN) ===
 let activeTopicCatId = 'module-special';
@@ -2933,6 +2985,8 @@ if (window.BrainForgeBridge) {
 const INGGRISKU_FULL_URL = 'https://gemini.google.com/share/ac8c037c304e';
 const INGGRISKU_SHORT_URL = 'https://share.gemini.google/ZY0RuOq26UPE';
 const INGGRISKU_SHORT_KEY = 'brainforge_inggrisku_short_url';
+const NALAR_FRAMEWORK_URL = 'https://nalar.erdyyudanto.com/framework';
+const SVARA_PUSTAKA_URL = 'https://svara-x-dhery-casper.base44.app/pustaka';
 
 function useInggriskuShortUrl() {
   return localStorage.getItem(INGGRISKU_SHORT_KEY) === '1';
@@ -2968,18 +3022,26 @@ function returnToHubLauncher() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function openInggriskuWeb() {
+function openHubExternalTarget(tabName, url) {
   if (window.BrainForgeBridge && typeof window.BrainForgeBridge.postMessage === 'function') {
-    window.BrainForgeBridge.postMessage(JSON.stringify({ action: 'switch_tab', tab: 'inggrisku' }));
+    window.BrainForgeBridge.postMessage(JSON.stringify({ action: 'switch_tab', tab: tabName }));
     return;
   }
-  window.location.href = getInggriskuUrl();
+  window.location.href = url;
+}
+
+function openInggriskuWeb() {
+  openHubExternalTarget('inggrisku', getInggriskuUrl());
 }
 
 document.getElementById('hub-open-brainforge')?.addEventListener('click', openBrainForgeFromHub);
 document.getElementById('hub-open-inggrisku')?.addEventListener('click', openInggriskuWeb);
+document.getElementById('hub-open-nalar')?.addEventListener('click', () => openHubExternalTarget('nalar', NALAR_FRAMEWORK_URL));
+document.getElementById('hub-open-svara')?.addEventListener('click', () => openHubExternalTarget('svara', SVARA_PUSTAKA_URL));
 document.getElementById('web-back-to-hub-btn')?.addEventListener('click', returnToHubLauncher);
 document.getElementById('nav-open-inggrisku-btn')?.addEventListener('click', openInggriskuWeb);
+document.getElementById('nav-open-nalar-btn')?.addEventListener('click', () => openHubExternalTarget('nalar', NALAR_FRAMEWORK_URL));
+document.getElementById('nav-open-svara-btn')?.addEventListener('click', () => openHubExternalTarget('svara', SVARA_PUSTAKA_URL));
 
 const hubSettingsModal = document.getElementById('hub-settings-modal');
 document.getElementById('open-hub-settings-btn')?.addEventListener('click', () => {

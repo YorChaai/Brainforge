@@ -58,7 +58,7 @@ body {
 }
 
 body.in-flutter-app .nav-inner {
-  padding-left: 54px;
+  padding-left: 14px;
 }
 
 body.in-flutter-app .web-only-nav-btn,
@@ -117,6 +117,7 @@ body:not(.hub-active) #hub-launcher-view {
 .hub-center {
   width: 100%;
   max-width: 420px;
+  margin-top: 44px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -149,10 +150,10 @@ body:not(.hub-active) #hub-launcher-view {
 
 .hub-cards {
   width: 100%;
-  margin-top: 40px;
+  margin-top: 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 .hub-card {
@@ -189,6 +190,16 @@ body:not(.hub-active) #hub-launcher-view {
   box-shadow: 0 8px 18px rgba(40, 53, 147, 0.35);
 }
 
+.hub-card-nalar {
+  background: #0f766e;
+  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.35);
+}
+
+.hub-card-svara {
+  background: #6d28d9;
+  box-shadow: 0 8px 18px rgba(109, 40, 217, 0.35);
+}
+
 .hub-card-icon {
   margin-bottom: 10px;
 }
@@ -215,7 +226,9 @@ body:not(.hub-active) #hub-launcher-view {
 }
 
 .hub-home-pill,
-.inggrisku-nav-pill {
+.inggrisku-nav-pill,
+.nalar-nav-pill,
+.svara-nav-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -246,6 +259,26 @@ body:not(.hub-active) #hub-launcher-view {
 
 .inggrisku-nav-pill:hover {
   background: #e0e7ff;
+}
+
+.nalar-nav-pill {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #0f766e;
+}
+
+.nalar-nav-pill:hover {
+  background: #ccfbf1;
+}
+
+.svara-nav-pill {
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  color: #6d28d9;
+}
+
+.svara-nav-pill:hover {
+  background: #ede9fe;
 }
 
 .hub-settings-section {
@@ -2197,8 +2230,9 @@ body:not(.hub-active) #hub-launcher-view {
   }
 
   .nav-inner {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     padding: 10px 14px;
+    gap: 8px;
   }
 
   .hub-home-pill,
