@@ -6,13 +6,15 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 const String kInggriskuFullUrl = 'https://gemini.google.com/share/ac8c037c304e';
 const String kInggriskuShortUrl = 'https://share.gemini.google/ZY0RuOq26UPE';
+const String kNalarFrameworkUrl = 'https://nalar.erdyyudanto.com/framework';
+const String kSvaraPustakaUrl = 'https://svara-x-dhery-casper.base44.app/pustaka';
 const String kChromeMobileUA =
     'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const MethodChannel _permChannel = MethodChannel(
   'com.brainforge.brainforge_app/permissions',
 );
 
-enum _ActivePage { dashboard, brainforge, inggrisku }
+enum _ActivePage { dashboard, brainforge, inggrisku, nalar, svara }
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,14 +49,22 @@ class BrainForgeHubPage extends StatefulWidget {
 class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
   late final WebViewController _brainForgeController;
   late final WebViewController _inggriskuController;
+  late final WebViewController _nalarController;
+  late final WebViewController _svaraController;
 
   _ActivePage _activePage = _ActivePage.dashboard;
   bool _inggriskuLoadedOnce = false;
   int _inggriskuProgress = 0;
+  bool _nalarLoadedOnce = false;
+  int _nalarProgress = 0;
+  bool _svaraLoadedOnce = false;
+  int _svaraProgress = 0;
   double _brainForgeScrollY = 0;
   bool _inggriskuShowHeader = true;
-  double _inggriskuDragDy = 0;
-  DateTime? _lastInggriskuBackSwipe;
+  bool _nalarShowHeader = true;
+  bool _svaraShowHeader = true;
+  double _slimHeaderDragDy = 0;
+  DateTime? _lastSubWebBackSwipe;
 
   // Pengaturan terpisah khusus Inggrisku.AI
   bool _hideGeminiWrapper = true;
@@ -181,12 +191,30 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
                   _openInggrisku();
                   return;
                 }
+                if (data['action'] == 'switch_tab' &&
+                    data['tab'] == 'nalar') {
+                  _openNalar();
+                  return;
+                }
+                if (data['action'] == 'switch_tab' &&
+                    data['tab'] == 'svara') {
+                  _openSvara();
+                  return;
+                }
                 if (data['action'] == 'open_url') {
                   final urlStr = data['url'] as String?;
                   if (urlStr != null && urlStr.isNotEmpty) {
                     if (urlStr.contains('gemini.google.com/share/') ||
                         urlStr.contains('share.gemini.google/')) {
                       _openInggrisku();
+                      return;
+                    }
+                    if (urlStr.contains('nalar.erdyyudanto.com')) {
+                      _openNalar();
+                      return;
+                    }
+                    if (urlStr.contains('svara-x-dhery-casper.base44.app')) {
+                      _openSvara();
                       return;
                     }
                     await launchUrl(
@@ -282,6 +310,35 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
               },
             ),
           );
+
+    _nalarController = _createSlimWebViewController(
+      (progress) => setState(() => _nalarProgress = progress),
+    );
+    _svaraController = _createSlimWebViewController(
+      (progress) => setState(() => _svaraProgress = progress),
+    );
+  }
+
+  WebViewController _createSlimWebViewController(
+    ValueChanged<int> onProgressChanged,
+  ) {
+    return WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setUserAgent(kChromeMobileUA)
+      ..setBackgroundColor(const Color(0xFFFFFFFF))
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onProgress: (int progress) {
+            if (mounted) onProgressChanged(progress);
+          },
+          onPageFinished: (String url) {
+            if (mounted) onProgressChanged(100);
+          },
+          onNavigationRequest: (NavigationRequest request) {
+            return NavigationDecision.navigate;
+          },
+        ),
+      );
   }
 
   void _openBrainForge() {
@@ -303,11 +360,37 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
     }
   }
 
+  void _openNalar({bool forceReload = false}) {
+    if (!mounted) return;
+    setState(() {
+      _activePage = _ActivePage.nalar;
+      _nalarShowHeader = true;
+    });
+    if (!_nalarLoadedOnce || forceReload) {
+      _nalarLoadedOnce = true;
+      _nalarController.loadRequest(Uri.parse(kNalarFrameworkUrl));
+    }
+  }
+
+  void _openSvara({bool forceReload = false}) {
+    if (!mounted) return;
+    setState(() {
+      _activePage = _ActivePage.svara;
+      _svaraShowHeader = true;
+    });
+    if (!_svaraLoadedOnce || forceReload) {
+      _svaraLoadedOnce = true;
+      _svaraController.loadRequest(Uri.parse(kSvaraPustakaUrl));
+    }
+  }
+
   void _goToDashboard() {
     if (!mounted) return;
     setState(() {
       _activePage = _ActivePage.dashboard;
       _inggriskuShowHeader = true;
+      _nalarShowHeader = true;
+      _svaraShowHeader = true;
     });
   }
 
@@ -425,11 +508,11 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
                 }
               }
 
-              var nodes = document.querySelectorAll('header, footer, a, button, div, span');
+              var nodes = document.querySelectorAll('header, footer, [role="banner"], [role="contentinfo"], a, button');
               for (var j = 0; j < nodes.length; j++) {
                 var el = nodes[j];
                 if (targetIframe && el.contains(targetIframe)) continue;
-                var txt = (el.innerText || '').trim();
+                var txt = (el.textContent || '').trim();
                 if (txt === 'Report unsafe content' ||
                     txt === 'Try Gemini Canvas' ||
                     txt === 'Gemini') {
@@ -444,9 +527,13 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
 
           window.__bfApplyFullscreen = applyFullscreen;
           applyFullscreen();
-          setInterval(applyFullscreen, 350);
+          var bfDebounceTimer = null;
+          function scheduleApply() {
+            clearTimeout(bfDebounceTimer);
+            bfDebounceTimer = setTimeout(applyFullscreen, 350);
+          }
           if (window.MutationObserver) {
-            new MutationObserver(applyFullscreen).observe(document.documentElement, {
+            new MutationObserver(scheduleApply).observe(document.documentElement, {
               childList: true,
               subtree: true
             });
@@ -649,6 +736,75 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
     );
   }
 
+  bool _returnHomeDialogOpen = false;
+
+  Future<void> _showReturnHomeConfirmDialog(
+    BuildContext context,
+    String pageLabel,
+  ) async {
+    if (!context.mounted || _returnHomeDialogOpen) return;
+    _returnHomeDialogOpen = true;
+    try {
+      final shouldReturn = await showDialog<bool>(
+        context: context,
+        barrierDismissible: true,
+        builder: (ctx) => AlertDialog(
+          titlePadding: const EdgeInsets.fromLTRB(20, 14, 10, 6),
+          title: Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Kembali ke Home?',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Tutup',
+                icon: const Icon(Icons.close, size: 22),
+                onPressed: () => Navigator.of(ctx).pop(false),
+              ),
+            ],
+          ),
+          content: Text(
+            'Apakah Anda yakin ingin keluar dari $pageLabel dan kembali ke Home?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Tetap di Sini'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1565C0),
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Kembali ke Home'),
+            ),
+          ],
+        ),
+      );
+      if (shouldReturn == true && mounted) {
+        _goToDashboard();
+      }
+    } finally {
+      _returnHomeDialogOpen = false;
+    }
+  }
+
+  Future<void> _handleSubWebViewBack(
+    BuildContext context,
+    WebViewController controller,
+    String pageLabel,
+  ) async {
+    if (await controller.canGoBack()) {
+      await controller.goBack();
+      return;
+    }
+    if (!context.mounted) return;
+    await _showReturnHomeConfirmDialog(context, pageLabel);
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -656,31 +812,27 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         if (_activePage == _ActivePage.inggrisku) {
-          if (await _inggriskuController.canGoBack()) {
-            await _inggriskuController.goBack();
-            return;
-          }
-          if (!context.mounted) return;
-          final now = DateTime.now();
-          if (_lastInggriskuBackSwipe == null ||
-              now.difference(_lastInggriskuBackSwipe!) >
-                  const Duration(seconds: 2)) {
-            _lastInggriskuBackSwipe = now;
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Gunakan tombol ← di dalam Inggrisku untuk mundur, atau ketuk 🏠 Home / swipe lagi untuk ke Dashboard',
-                  ),
-                  duration: Duration(seconds: 2),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            return;
-          }
-          _lastInggriskuBackSwipe = null;
-          _goToDashboard();
+          await _handleSubWebViewBack(
+            context,
+            _inggriskuController,
+            'Inggrisku',
+          );
+          return;
+        }
+        if (_activePage == _ActivePage.nalar) {
+          await _handleSubWebViewBack(
+            context,
+            _nalarController,
+            'Nalar Framework',
+          );
+          return;
+        }
+        if (_activePage == _ActivePage.svara) {
+          await _handleSubWebViewBack(
+            context,
+            _svaraController,
+            'Svara Pustaka',
+          );
           return;
         }
         if (_activePage == _ActivePage.brainforge) {
@@ -691,7 +843,8 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
           if (await _handleBrainForgeInnerBack()) {
             return;
           }
-          _goToDashboard();
+          if (!context.mounted) return;
+          await _showReturnHomeConfirmDialog(context, 'BrainForge.AI');
           return;
         }
         await _showExitConfirmationDialog();
@@ -707,11 +860,36 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
                 controller: _brainForgeController,
                 onBackPressed: _goToDashboard,
               ),
-              _buildWebViewWithSlimBackHeader(
-                controller: _inggriskuController,
-                onBackPressed: _goToDashboard,
-                progress: _inggriskuProgress,
-              ),
+              _inggriskuLoadedOnce
+                  ? _buildWebViewWithSlimBackHeader(
+                      controller: _inggriskuController,
+                      onBackPressed: _goToDashboard,
+                      progress: _inggriskuProgress,
+                      showHeader: _inggriskuShowHeader,
+                      onShowHeaderChanged: (val) =>
+                          setState(() => _inggriskuShowHeader = val),
+                    )
+                  : const SizedBox.shrink(),
+              _nalarLoadedOnce
+                  ? _buildWebViewWithSlimBackHeader(
+                      controller: _nalarController,
+                      onBackPressed: _goToDashboard,
+                      progress: _nalarProgress,
+                      showHeader: _nalarShowHeader,
+                      onShowHeaderChanged: (val) =>
+                          setState(() => _nalarShowHeader = val),
+                    )
+                  : const SizedBox.shrink(),
+              _svaraLoadedOnce
+                  ? _buildWebViewWithSlimBackHeader(
+                      controller: _svaraController,
+                      onBackPressed: _goToDashboard,
+                      progress: _svaraProgress,
+                      showHeader: _svaraShowHeader,
+                      onShowHeaderChanged: (val) =>
+                          setState(() => _svaraShowHeader = val),
+                    )
+                  : const SizedBox.shrink(),
             ],
           ),
         ),
@@ -723,105 +901,132 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
     return Stack(
       children: [
         Positioned.fill(child: CustomPaint(painter: _GridPainter())),
-        Positioned(
-          top: 12,
-          left: 16,
-          child: InkWell(
-            onTap: _openDualSettings,
-            borderRadius: BorderRadius.circular(22),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Colors.grey.shade300),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.settings_rounded,
-                    size: 18,
-                    color: Color(0xFF1565C0),
-                  ),
-                  SizedBox(width: 6),
-                  Text(
-                    'Settings',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1565C0),
+        Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: InkWell(
+                  onTap: _openDualSettings,
+                  borderRadius: BorderRadius.circular(22),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'BRAINFORGE',
-                    style: TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1565C0),
-                      letterSpacing: 2.5,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    height: 3,
-                    width: 64,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1565C0),
-                      borderRadius: BorderRadius.circular(2),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: Colors.grey.shade300),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.settings_rounded,
+                          size: 18,
+                          color: Color(0xFF1565C0),
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'Settings',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1565C0),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'PILIH APLIKASI LATIHAN',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.grey.shade600,
-                      letterSpacing: 1.3,
-                    ),
-                  ),
-                  const SizedBox(height: 44),
-                  _AppLaunchCard(
-                    label: 'BRAINFORGE.AI',
-                    subtitle:
-                        '${_brainForgeGameCount != null ? '$_brainForgeGameCount ' : ''}Game Otak, Bicara & Analisis Teks',
-                    icon: Icons.psychology_rounded,
-                    color: const Color(0xFF1565C0),
-                    onTap: _openBrainForge,
-                  ),
-                  const SizedBox(height: 18),
-                  _AppLaunchCard(
-                    label: 'INGGRISKU.AI',
-                    subtitle: 'Bro Arule • Speaking, Grammar & Listening',
-                    icon: Icons.record_voice_over_rounded,
-                    color: const Color(0xFF283593),
-                    onTap: () => _openInggrisku(),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(26, 8, 26, 20),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'BRAINFORGE',
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1565C0),
+                            letterSpacing: 2.5,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          height: 3,
+                          width: 64,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1565C0),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'PILIH APLIKASI LATIHAN',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey.shade600,
+                            letterSpacing: 1.3,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        _AppLaunchCard(
+                          label: 'BRAINFORGE.AI',
+                          subtitle:
+                              '${_brainForgeGameCount != null ? '$_brainForgeGameCount ' : ''}Game Otak, Bicara & Analisis Teks',
+                          icon: Icons.psychology_rounded,
+                          color: const Color(0xFF1565C0),
+                          onTap: _openBrainForge,
+                        ),
+                        const SizedBox(height: 12),
+                        _AppLaunchCard(
+                          label: 'INGGRISKU.AI',
+                          subtitle: 'Bro Arule • Speaking, Grammar & Listening',
+                          icon: Icons.record_voice_over_rounded,
+                          color: const Color(0xFF283593),
+                          onTap: () => _openInggrisku(),
+                        ),
+                        const SizedBox(height: 12),
+                        _AppLaunchCard(
+                          label: 'NALAR FRAMEWORK',
+                          subtitle: 'Kerangka Berpikir & Penalaran Terstruktur',
+                          icon: Icons.account_tree_rounded,
+                          color: const Color(0xFF0F766E),
+                          onTap: () => _openNalar(),
+                        ),
+                        const SizedBox(height: 12),
+                        _AppLaunchCard(
+                          label: 'SVARA PUSTAKA',
+                          subtitle: 'Pustaka Suara, Bacaan & Referensi',
+                          icon: Icons.menu_book_rounded,
+                          color: const Color(0xFF6D28D9),
+                          onTap: () => _openSvara(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -870,65 +1075,16 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
     );
   }
 
-  // Inggrisku.AI: Header Back 28dp otomatis tersembunyi saat scroll ke bawah & muncul lagi saat swipe ke atas
+  // Inggrisku.AI, Nalar Framework, & Svara Pustaka: tampilkan WebView penuh tanpa header Home agar hemat ruang
   Widget _buildWebViewWithSlimBackHeader({
     required WebViewController controller,
     required VoidCallback onBackPressed,
+    required bool showHeader,
+    required ValueChanged<bool> onShowHeaderChanged,
     int? progress,
   }) {
     return Column(
       children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          height: _inggriskuShowHeader ? 28.0 : 0.0,
-          width: double.infinity,
-          clipBehavior: Clip.hardEdge,
-          decoration: const BoxDecoration(
-            color: Color(0xFFF8FAFC),
-            border: Border(
-              bottom: BorderSide(color: Color(0xFFE2E8F0), width: 0.8),
-            ),
-          ),
-          child: SingleChildScrollView(
-            physics: const NeverScrollableScrollPhysics(),
-            child: SizedBox(
-              height: 28,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: InkWell(
-                    onTap: onBackPressed,
-                    borderRadius: BorderRadius.circular(8),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.home_rounded,
-                            size: 14,
-                            color: Color(0xFF1565C0),
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            'Home',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF1565C0),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
         if (progress != null && progress > 0 && progress < 100)
           LinearProgressIndicator(
             value: progress / 100.0,
@@ -936,23 +1092,7 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
             color: const Color(0xFF1565C0),
             backgroundColor: const Color(0xFFE2E8F0),
           ),
-        Expanded(
-          child: Listener(
-            behavior: HitTestBehavior.translucent,
-            onPointerDown: (_) => _inggriskuDragDy = 0,
-            onPointerUp: (_) => _inggriskuDragDy = 0,
-            onPointerCancel: (_) => _inggriskuDragDy = 0,
-            onPointerMove: (PointerMoveEvent event) {
-              _inggriskuDragDy += event.delta.dy;
-              if (_inggriskuDragDy < -14 && _inggriskuShowHeader) {
-                setState(() => _inggriskuShowHeader = false);
-              } else if (_inggriskuDragDy > 20 && !_inggriskuShowHeader) {
-                setState(() => _inggriskuShowHeader = true);
-              }
-            },
-            child: WebViewWidget(controller: controller),
-          ),
-        ),
+        Expanded(child: WebViewWidget(controller: controller)),
       ],
     );
   }
