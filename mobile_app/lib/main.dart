@@ -8,13 +8,15 @@ const String kInggriskuFullUrl = 'https://gemini.google.com/share/ac8c037c304e';
 const String kInggriskuShortUrl = 'https://share.gemini.google/ZY0RuOq26UPE';
 const String kNalarFrameworkUrl = 'https://nalar.erdyyudanto.com/framework';
 const String kSvaraPustakaUrl = 'https://svara-x-dhery-casper.base44.app/pustaka';
+const String kManabuZenUrl = 'https://manabuzen.my.id/dashboard';
+const String kManabuLicenseCode = 'BUNDLE-MANABU-F42869F7';
 const String kChromeMobileUA =
     'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const MethodChannel _permChannel = MethodChannel(
   'com.brainforge.brainforge_app/permissions',
 );
 
-enum _ActivePage { dashboard, brainforge, inggrisku, nalar, svara }
+enum _ActivePage { dashboard, brainforge, inggrisku, nalar, svara, manabu }
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,6 +53,7 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
   late final WebViewController _inggriskuController;
   late final WebViewController _nalarController;
   late final WebViewController _svaraController;
+  late final WebViewController _manabuController;
 
   _ActivePage _activePage = _ActivePage.dashboard;
   bool _inggriskuLoadedOnce = false;
@@ -59,10 +62,13 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
   int _nalarProgress = 0;
   bool _svaraLoadedOnce = false;
   int _svaraProgress = 0;
+  bool _manabuLoadedOnce = false;
+  int _manabuProgress = 0;
   double _brainForgeScrollY = 0;
   bool _inggriskuShowHeader = true;
   bool _nalarShowHeader = true;
   bool _svaraShowHeader = true;
+  bool _manabuShowHeader = true;
 
   // Pengaturan terpisah khusus Inggrisku.AI
   bool _hideGeminiWrapper = true;
@@ -315,11 +321,31 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
     _svaraController = _createSlimWebViewController(
       (progress) => setState(() => _svaraProgress = progress),
     );
+    _manabuController = _createSlimWebViewController(
+      (progress) => setState(() => _manabuProgress = progress),
+      onPageFinishedExtra: _injectManabuLicense,
+    );
+  }
+
+  Future<void> _injectManabuLicense() async {
+    try {
+      await _manabuController.runJavaScript('''
+        (function() {
+          try {
+            if (window.localStorage.getItem('manabu_license') !== '$kManabuLicenseCode') {
+              window.localStorage.setItem('manabu_license', '$kManabuLicenseCode');
+              window.dispatchEvent(new Event('manabu:license'));
+            }
+          } catch (_) {}
+        })();
+      ''');
+    } catch (_) {}
   }
 
   WebViewController _createSlimWebViewController(
-    ValueChanged<int> onProgressChanged,
-  ) {
+    ValueChanged<int> onProgressChanged, {
+    Future<void> Function()? onPageFinishedExtra,
+  }) {
     return WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setUserAgent(kChromeMobileUA)
@@ -328,9 +354,15 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
         NavigationDelegate(
           onProgress: (int progress) {
             if (mounted) onProgressChanged(progress);
+            if (progress >= 40 && onPageFinishedExtra != null) {
+              onPageFinishedExtra();
+            }
           },
           onPageFinished: (String url) {
             if (mounted) onProgressChanged(100);
+            if (onPageFinishedExtra != null) {
+              onPageFinishedExtra();
+            }
           },
           onNavigationRequest: (NavigationRequest request) {
             return NavigationDecision.navigate;
@@ -382,6 +414,18 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
     }
   }
 
+  void _openManabu({bool forceReload = false}) {
+    if (!mounted) return;
+    setState(() {
+      _activePage = _ActivePage.manabu;
+      _manabuShowHeader = true;
+    });
+    if (!_manabuLoadedOnce || forceReload) {
+      _manabuLoadedOnce = true;
+      _manabuController.loadRequest(Uri.parse(kManabuZenUrl));
+    }
+  }
+
   void _goToDashboard() {
     if (!mounted) return;
     setState(() {
@@ -389,6 +433,7 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
       _inggriskuShowHeader = true;
       _nalarShowHeader = true;
       _svaraShowHeader = true;
+      _manabuShowHeader = true;
     });
   }
 
@@ -838,6 +883,14 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
           );
           return;
         }
+        if (_activePage == _ActivePage.manabu) {
+          await _handleSubWebViewBack(
+            context,
+            _manabuController,
+            'Manabu-Zen',
+          );
+          return;
+        }
         if (_activePage == _ActivePage.brainforge) {
           if (await _brainForgeController.canGoBack()) {
             await _brainForgeController.goBack();
@@ -891,6 +944,16 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
                       showHeader: _svaraShowHeader,
                       onShowHeaderChanged: (val) =>
                           setState(() => _svaraShowHeader = val),
+                    )
+                  : const SizedBox.shrink(),
+              _manabuLoadedOnce
+                  ? _buildWebViewWithSlimBackHeader(
+                      controller: _manabuController,
+                      onBackPressed: _goToDashboard,
+                      progress: _manabuProgress,
+                      showHeader: _manabuShowHeader,
+                      onShowHeaderChanged: (val) =>
+                          setState(() => _manabuShowHeader = val),
                     )
                   : const SizedBox.shrink(),
             ],
@@ -1022,6 +1085,14 @@ class _BrainForgeHubPageState extends State<BrainForgeHubPage> {
                           icon: Icons.menu_book_rounded,
                           color: const Color(0xFF6D28D9),
                           onTap: () => _openSvara(),
+                        ),
+                        const SizedBox(height: 12),
+                        _AppLaunchCard(
+                          label: 'MANABU-ZEN',
+                          subtitle: 'Belajar Jepang • Kana, Kanji & JLPT',
+                          icon: Icons.translate_rounded,
+                          color: const Color(0xFF1B4332),
+                          onTap: () => _openManabu(),
                         ),
                       ],
                     ),
